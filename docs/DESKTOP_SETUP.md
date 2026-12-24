@@ -5,7 +5,7 @@ Needs Node 22 or later, pnpm and stable Rust.
 ## Linux (Mint 22, Ubuntu 24.04)
 
 ```sh
-sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
 pnpm install
 pnpm dev      # run with live reload
 pnpm build    # .deb and .AppImage in target/release/bundle/

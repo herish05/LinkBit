@@ -8,7 +8,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, bundles: "deb,appimage" }
+          - { os: ubuntu-24.04, bundles: deb }
           - { os: windows-latest, bundles: nsis }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -18,17 +18,31 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
       - run: npm install --global pnpm@12.23.0
       - run: rustup toolchain install stable --profile minimal
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: cargo test --release
-      - run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }}
+      # The end of the log becomes a note on the run, which everyone may read.
+      - name: Build the installer
+        run: |
+          set -o pipefail
+          pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }} 2>&1 | tee build.log || {
+            echo "::error::$(tail -c 3000 build.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+      # Extra: the .deb is still published when this fails.
+      - name: Build the AppImage
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        env: { NO_STRIP: "true" }
+        run: |
+          set -o pipefail
+          pnpm --filter desktop tauri bundle --bundles appimage --verbose 2>&1 | tee build.log || {
+            echo "::warning::$(tail -c 3000 build.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       # The same names in every version, so links to the newest one never change.
       - run: |
           mkdir out && b=target/release/bundle
-          if [ "$RUNNER_OS" = Linux ]; then cp $b/deb/*.deb out/LinkBit-linux.deb; cp $b/appimage/*.AppImage out/LinkBit-linux.AppImage
+          if [ "$RUNNER_OS" = Linux ]; then cp $b/deb/*.deb out/LinkBit-linux.deb; cp $b/appimage/*.AppImage out/LinkBit-linux.AppImage || true
           else cp $b/nsis/*.exe out/LinkBit-windows.exe; fi
       - uses: actions/upload-artifact@v4
         with: { name: "desktop-${{ matrix.os }}", path: out/*, if-no-files-found: error }

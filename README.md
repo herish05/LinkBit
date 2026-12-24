@@ -40,7 +40,7 @@ Version 0.5.1, for testing. Both engines and the Linux desktop app pass their au
 ## Quick start on Linux
 
 ```sh
-sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
 pnpm install
 pnpm build                                   # target/release/bundle/deb and /appimage
 cd apps/android && ./gradlew :app:assembleDebug
