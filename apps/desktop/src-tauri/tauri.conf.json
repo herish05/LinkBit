@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LinkBit",
+  "version": "0.5.1",
+  "identifier": "com.mdlink.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "title": "LinkBit", "visible": false, "width": 1240, "height": 820, "minWidth": 760, "minHeight": 540, "backgroundColor": "#141416" }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*; img-src 'self' data: blob: http://127.0.0.1:*; media-src blob: http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis"],
+    "category": "Utility",
+    "shortDescription": "Connect your phone and computer directly",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "linux": {
+      "deb": {
+        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-libav"],
+        "recommends": ["adb"],
+        "provides": ["mobile-desktop"],
+        "conflicts": ["mobile-desktop"],
+        "replaces": ["mobile-desktop"]
+      },
+      "appimage": { "bundleMediaFramework": true }
+    }
+  }
+}

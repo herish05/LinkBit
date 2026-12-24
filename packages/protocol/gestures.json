@@ -1,0 +1,23 @@
+{
+ "about": "Each step is [milliseconds, pose, x]. A pose of null means no hand is seen. Hands are at y 0.4 with size 0.15 unless the scenario says otherwise.",
+ "scenarios": [
+  { "name": "an open hand closes", "steps": [[0,"open",0.5],[100,"open",0.5],[200,"open",0.5],[300,"open",0.5],[400,"open",0.5],[500,"other",0.5],[600,"fist",0.5],[700,"fist",0.5],[800,"fist",0.5]], "want": [[700,"grab"]] },
+  { "name": "a fist alone does nothing", "steps": [[0,"fist",0.5],[100,"fist",0.5],[200,"fist",0.5],[900,"fist",0.5]], "want": [] },
+  { "name": "one misread picture does nothing", "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[500,"fist",0.5],[600,"open",0.5],[700,"open",0.5]], "want": [] },
+  { "name": "closing much later does nothing", "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[500,"other",0.5],[900,"other",0.5],[1300,"other",0.5],[1500,"fist",0.5],[1600,"fist",0.5]], "want": [] },
+  { "name": "a hand far away does nothing", "size": 0.04, "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[500,"fist",0.5],[600,"fist",0.5]], "want": [] },
+  { "name": "a moving hand does not grab", "steps": [[0,"open",0.1],[100,"open",0.25],[200,"open",0.4],[300,"open",0.55],[400,"open",0.7],[500,"fist",0.8],[600,"fist",0.85]], "want": [] },
+  { "name": "a carried thing is dropped once", "holding": true, "steps": [[0,"fist",0.5],[100,"fist",0.5],[200,"fist",0.5],[300,"other",0.5],[400,"open",0.5],[500,"open",0.5],[600,"open",0.5],[700,"open",0.5]], "want": [[500,"drop"]] },
+  { "name": "an open hand held still drops", "holding": true, "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[600,"open",0.5],[800,"open",0.5],[900,"open",0.5]], "want": [[800,"drop"]] },
+  { "name": "a moving open hand does not drop", "holding": true, "steps": [[0,"open",0.1],[200,"open",0.25],[400,"open",0.4],[600,"open",0.55],[800,"open",0.7],[1000,"open",0.85]], "want": [] },
+  { "name": "closing and opening drops sooner", "holding": true, "steps": [[0,"open",0.5],[200,"open",0.5],[300,"fist",0.5],[400,"fist",0.5],[500,"fist",0.5],[600,"open",0.5],[700,"open",0.5]], "want": [[700,"drop"]] },
+  { "name": "opening does nothing when nothing is carried", "steps": [[0,"fist",0.5],[100,"fist",0.5],[200,"fist",0.5],[300,"open",0.5],[400,"open",0.5]], "want": [] },
+  { "name": "a hand lost while it closes still grabs", "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[500,null,0],[700,null,0],[800,"fist",0.5],[900,"fist",0.5]], "want": [[900,"grab"]] },
+  { "name": "a lost hand starts over", "steps": [[0,"open",0.5],[200,"open",0.5],[400,"open",0.5],[500,null,0],[900,null,0],[1300,null,0],[1350,"fist",0.5],[1450,"fist",0.5]], "want": [] },
+  { "name": "two fingers count once", "more": true, "steps": [[0,"two",0.5],[200,"two",0.5],[400,"two",0.5],[600,"two",0.5],[800,"two",0.5],[1000,"two",0.5],[1200,"two",0.5],[1900,"two",0.5]], "want": [[800,"two"]] },
+  { "name": "two fingers are ignored when off", "steps": [[0,"two",0.5],[400,"two",0.5],[800,"two",0.5],[1200,"two",0.5]], "want": [] },
+  { "name": "a wave to the left, and the hand coming back", "more": true, "steps": [[0,"open",0.3],[100,"open",0.3],[200,"open",0.3],[300,"open",0.3],[400,"open",0.4],[500,"open",0.55],[600,"open",0.7],[700,"open",0.6],[800,"open",0.45],[900,"open",0.3]], "want": [[500,"left"]] },
+  { "name": "a wave to the right", "more": true, "steps": [[0,"open",0.7],[100,"open",0.7],[200,"open",0.7],[300,"open",0.7],[400,"open",0.6],[500,"other",0.5],[600,"open",0.4],[700,"open",0.35]], "want": [[700,"right"]] },
+  { "name": "a hand that enters is not a wave", "more": true, "steps": [[0,"open",0.05],[100,"open",0.3],[200,"open",0.5],[300,"open",0.5],[400,"open",0.5]], "want": [] }
+ ]
+}

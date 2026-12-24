@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["native/core", "native/hand", "native/cli", "apps/desktop/src-tauri"]
+default-members = ["native/core", "native/hand", "native/cli"]
+
+[workspace.package]
+version = "0.5.1"
+edition = "2021"
+license = "MIT"
+
+[profile.dev]
+debug = 0
+incremental = true
+
+# Crypto and hashing are unusably slow unoptimised; optimise dependencies only.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = true

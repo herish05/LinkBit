@@ -1,0 +1,56 @@
+name: packages
+on: { workflow_call: {} }
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, bundles: "deb,appimage" }
+          - { os: windows-latest, bundles: nsis }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+      - run: npm install --global pnpm@12.23.0
+      - run: rustup toolchain install stable --profile minimal
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: cargo test --release
+      - run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }}
+      # The same names in every version, so links to the newest one never change.
+      - run: |
+          mkdir out && b=target/release/bundle
+          if [ "$RUNNER_OS" = Linux ]; then cp $b/deb/*.deb out/LinkBit-linux.deb; cp $b/appimage/*.AppImage out/LinkBit-linux.AppImage
+          else cp $b/nsis/*.exe out/LinkBit-windows.exe; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "desktop-${{ matrix.os }}", path: out/*, if-no-files-found: error }
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: rustup toolchain install stable --profile minimal
+      # The Kotlin tests talk to the real desktop engine.
+      - run: cargo build -p mdlink-cli
+      # With the same key every time, a new version installs over the old one. See docs/RELEASING.md.
+      - env:
+          KEY: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore; else echo "::warning::No signing key. This APK will not install over an earlier one."; fi
+      - working-directory: apps/android
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+          ./gradlew :core:test :app:assembleDebug
+      - run: mkdir out && cp apps/android/app/build/outputs/apk/debug/app-debug.apk out/LinkBit-android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out/*, if-no-files-found: error }

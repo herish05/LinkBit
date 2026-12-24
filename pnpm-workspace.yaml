@@ -1,0 +1,6 @@
+packages:
+  - apps/desktop
+  - packages/shared-types
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-react@6.4.0'
+  - lucide-react@1.95.0

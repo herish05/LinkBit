@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos and scans made here, and the picture last copied on the computer. Nothing else is reachable. -->
+<paths>
+    <files-path name="captures" path="captures/" />
+    <cache-path name="clip" path="clip/" />
+</paths>

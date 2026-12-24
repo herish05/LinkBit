@@ -1,0 +1,3 @@
+# Conservative defaults so an 8 GB laptop stays responsive during builds.
+[build]
+jobs = 3

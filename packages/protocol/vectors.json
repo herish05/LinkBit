@@ -1,0 +1,301 @@
+{
+ "crypto": {
+  "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "secret": "0123456789abcdef0123456789abcdef",
+  "nonce_a": "1111111111111111111111111111111111111111111111111111111111111111",
+  "nonce_b": "2222222222222222222222222222222222222222222222222222222222222222",
+  "qr_scanner": "77c6789f1000e19fbdbe7f4a71bb91a2ca01575e5699faad0a3240bacc188a9b",
+  "qr_shower": "088ffa1ae22c30514d27ab488efac15cee460f62dedddf9e22f9fcbe1678d8a0",
+  "commit_a": "44659bfcc051b24b0c44ced23df07665b80aec898d995c28b33b526075c1e191",
+  "sas": "539373"
+ },
+ "messages": [
+  {
+   "type": "HELLO",
+   "v": 1,
+   "min_v": 1,
+   "role": "control",
+   "device": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "Pixel ✓",
+    "kind": "phone",
+    "os": "Android 16"
+   }
+  },
+  {
+   "type": "HELLO",
+   "v": 1,
+   "min_v": 1,
+   "role": "channel",
+   "device": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "Pixel ✓",
+    "kind": "phone",
+    "os": "Android 16"
+   },
+   "channel": "c1"
+  },
+  {
+   "type": "HELLO_OK",
+   "v": 1,
+   "device": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "Pixel ✓",
+    "kind": "phone",
+    "os": "Android 16"
+   }
+  },
+  {
+   "type": "ERROR",
+   "code": "NOT_TRUSTED",
+   "message": "nope"
+  },
+  {
+   "type": "PAIR_QR",
+   "proof": "x"
+  },
+  {
+   "type": "PAIR_CONFIRM",
+   "accept": true
+  },
+  {
+   "type": "PING",
+   "t": 9007199254740993
+  },
+  {
+   "type": "UNPAIR"
+  },
+  {
+   "type": "DEVICE_STATUS",
+   "battery": 80,
+   "charging": false,
+   "free_bytes": 123456789012,
+   "remote_input": true
+  },
+  {
+   "type": "OPEN_CHANNEL",
+   "channel": "c1"
+  },
+  {
+   "type": "TRANSFER_REQUEST",
+   "id": "t1",
+   "files": [
+    {
+     "name": "Trip/día.jpg",
+     "size": 5000000000
+    }
+   ],
+   "resume": false
+  },
+  {
+   "type": "TRANSFER_REQUEST",
+   "id": "t1",
+   "files": [],
+   "resume": true,
+   "pull": 7
+  },
+  {
+   "type": "TRANSFER_ACCEPT",
+   "id": "t1",
+   "offsets": [
+    0,
+    -1,
+    5000000000
+   ]
+  },
+  {
+   "type": "OPEN_LINK",
+   "url": "https://example.org/a?b=1"
+  },
+  {
+   "type": "RING",
+   "on": true
+  },
+  {
+   "type": "CLIPBOARD_IMAGE",
+   "mime": "image/png",
+   "data": "iVBORw0KGgo="
+  },
+  {
+   "type": "CAPTURE",
+   "req": 9,
+   "kind": "scan"
+  },
+  {
+   "type": "HAND_HOLD",
+   "id": 5,
+   "what": "picture"
+  },
+  {
+   "type": "HAND_TAKE",
+   "req": 11,
+   "id": 5
+  },
+  {
+   "type": "POINTER",
+   "action": "move",
+   "dx": 1.5,
+   "dy": -2.25,
+   "text": ""
+  },
+  {
+   "type": "POINTER_STATE",
+   "state": "asking"
+  },
+  {
+   "type": "NOTIFICATION",
+   "note": {
+    "id": "0|a|1",
+    "app": "Chat ✓",
+    "package": "a.b",
+    "title": "Asha",
+    "text": "Hi",
+    "time": 1766000000000,
+    "icon": "aGk=",
+    "actions": [
+     {
+      "title": "Reply",
+      "reply": true
+     },
+     {
+      "title": "Mark as read",
+      "reply": false
+     }
+    ],
+    "call": false,
+    "silent": true
+   }
+  },
+  {
+   "type": "NOTIFICATION_GONE",
+   "id": ""
+  },
+  {
+   "type": "NOTIFICATION_ACT",
+   "id": "0|a|1",
+   "action": -1,
+   "text": ""
+  },
+  {
+   "type": "NOW_PLAYING",
+   "media": {
+    "app": "Music",
+    "title": "T",
+    "artist": "A",
+    "playing": true,
+    "position_ms": 1,
+    "duration_ms": 200000
+   }
+  },
+  {
+   "type": "MEDIA_CONTROL",
+   "action": "seek",
+   "position_ms": 5000
+  },
+  {
+   "type": "FS_LIST",
+   "req": 1,
+   "path": ""
+  },
+  {
+   "type": "FS_ENTRIES",
+   "req": 1,
+   "entries": [
+    {
+     "name": "a",
+     "path": "0/a",
+     "dir": true,
+     "size": 0,
+     "modified": 0
+    }
+   ]
+  },
+  {
+   "type": "FS_PULL",
+   "req": 2,
+   "paths": [
+    "0/a"
+   ]
+  },
+  {
+   "type": "MEDIA_LIST",
+   "req": 3,
+   "kind": "video",
+   "query": "",
+   "offset": 0,
+   "limit": 60
+  },
+  {
+   "type": "MEDIA_ITEMS",
+   "req": 3,
+   "items": [
+    {
+     "id": "video:42",
+     "name": "Lake.mp4",
+     "mime": "video/mp4",
+     "size": 5000000000,
+     "duration_ms": 138000,
+     "width": 3840,
+     "height": 2160,
+     "modified": 1766000000000
+    }
+   ],
+   "total": 1
+  },
+  {
+   "type": "START_MEDIA_STREAM",
+   "item": {
+    "id": "video:42",
+    "name": "Lake.mp4",
+    "mime": "video/mp4",
+    "size": 5000000000,
+    "duration_ms": 138000,
+    "width": 3840,
+    "height": 2160,
+    "modified": 1766000000000
+   }
+  },
+  {
+   "type": "START_SCREEN_STREAM",
+   "max_size": 1280,
+   "fps": 60,
+   "bitrate": 8000000,
+   "audio": true
+  },
+  {
+   "type": "SCREEN_STATE",
+   "state": "live",
+   "detail": ""
+  },
+  {
+   "type": "FILE_BEGIN",
+   "index": 0,
+   "offset": 5000000000
+  },
+  {
+   "type": "FILE_RESULT",
+   "index": 0,
+   "ok": false,
+   "error": "checksum"
+  },
+  {
+   "type": "MEDIA_READ",
+   "item": "video:42",
+   "offset": 4999999999,
+   "length": 1
+  },
+  {
+   "type": "SCREEN_STREAM",
+   "width": 1080,
+   "height": 2400,
+   "codec": "h264",
+   "audio": false
+  },
+  {
+   "type": "PROBE_RESULT",
+   "bytes": 1,
+   "micros": 2
+  }
+ ]
+}

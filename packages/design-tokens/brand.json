@@ -1,0 +1,17 @@
+{
+  "name": "LinkBit",
+  "tagline": "Your phone and computer, connected directly.",
+  "dark": {
+    "bg": "#141416", "surface": "#1B1B1E", "card": "#212125", "raised": "#2C2C32", "line": "#36363D",
+    "text": "#F6F4F0", "muted": "#A9A6A2", "primary": "#FF7A33", "onPrimary": "#1F0B00", "link": "#FF9C66",
+    "cool": "#7CC4FF", "stageCool": "#15405F", "stageWarm": "#7A3012",
+    "success": "#5AD19A", "warn": "#FFCE5C", "danger": "#FF6B86"
+  },
+  "light": {
+    "bg": "#F3F2EF", "surface": "#FFFFFF", "card": "#FFFFFF", "raised": "#E9E7E2", "line": "#DAD7D0",
+    "text": "#1C1B1A", "muted": "#625F5A", "primary": "#FF7A33", "onPrimary": "#1F0B00", "link": "#B03E0A",
+    "cool": "#1B67A6", "stageCool": "#BFE0FA", "stageWarm": "#FFCDAE",
+    "success": "#17734A", "warn": "#8A5A00", "danger": "#C4204A"
+  },
+  "radius": { "card": 20, "control": 12 }
+}

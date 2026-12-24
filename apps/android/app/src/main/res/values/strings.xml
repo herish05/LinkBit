@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Send to a paired device</string>
+    <string name="input_label">Control from computer</string>
+    <string name="input_description">Lets your paired computer tap, swipe and type on this phone while you are mirroring its screen. If you turn on hand gestures, it also takes a picture of the screen when you close your hand at the camera, shows a short message, turns pages when you wave, and opens what you drop here. It is used for nothing else.</string>
+    <string name="shortcut_share">Send files</string>
+    <string name="shortcut_mirror">Mirror screen</string>
+    <string name="shortcut_pair">Scan code</string>
+    <string name="notes_label">Notifications on your computer</string>
+    <string name="tile_label">Copy to computer</string>
+</resources>

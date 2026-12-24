@@ -1,0 +1,37 @@
+[package]
+name = "linkbit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "LinkBit for Linux and Windows"
+
+
+[features]
+# Sample hands instead of the webcam, for tests. Never in a package.
+fake-camera = []
+
+[dependencies]
+enigo = { version = "0.6.1", default-features = false, features = ["x11rb"] }
+base64 = "0.23.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+keyring = { version = "3", default-features = false, features = ["async-secret-service", "tokio", "crypto-rust", "windows-native"] }
+mdlink-core = { path = "../../../native/core" }
+mdlink-hand = { path = "../../../native/hand" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+notify-rust = "4"
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2.5.5"
+tokio = { version = "1.55.0", features = ["sync"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Without its wrapper it needs no extra system library.
+rscam = { version = "0.5.5", features = ["no_wrapper"] }
+x11rb = "0.13"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }

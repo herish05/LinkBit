@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="share" android:icon="@drawable/ic_short_share" android:shortcutShortLabel="@string/shortcut_share">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mdlink.app" android:targetClass="com.mdlink.app.MainActivity">
+            <extra android:name="open" android:value="share" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="mirror" android:icon="@drawable/ic_short_mirror" android:shortcutShortLabel="@string/shortcut_mirror">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mdlink.app" android:targetClass="com.mdlink.app.MainActivity">
+            <extra android:name="open" android:value="mirror" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="pair" android:icon="@drawable/ic_short_pair" android:shortcutShortLabel="@string/shortcut_pair">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mdlink.app" android:targetClass="com.mdlink.app.MainActivity">
+            <extra android:name="open" android:value="pair" />
+        </intent>
+    </shortcut>
+</shortcuts>
