@@ -12,7 +12,7 @@ const at = "https://github.com/herish05/LinkBit/releases/latest/download/", ua =
 const systems = {
   android: ["Android", "LinkBit-android.apk", "Android 10 or later", "65 MB", "Open the downloaded file on your phone. When Android asks, allow your browser to install apps, then choose Install."],
   linux: ["Linux", "LinkBit-linux.deb", "Mint and Ubuntu, 64-bit", "24 MB", "Open the downloaded file, or run this in the folder where it is:", "sudo apt install ./LinkBit-linux.deb"],
-  windows: ["Windows", "LinkBit-windows.exe", "Windows 10 and 11. Not yet tried on a real PC", "14 MB", "Open the downloaded file. If Windows shows a blue warning, choose More info, then Run anyway. It appears because this version is not signed yet."],
+  windows: ["Windows", "LinkBit-windows.exe", "Windows 10 and 11, beta", "14 MB", "Open the downloaded file. If Windows shows a blue warning, choose More info, then Run anyway. It appears because this version is not signed yet. This is a beta: it passed its automated tests on Windows, but we have not used it on our own Windows computer yet."],
 };
 const own = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "windows" : /Linux|X11/i.test(ua) ? "linux" : "";
 const order = Object.keys(systems).sort((a, b) => (b === own) - (a === own));

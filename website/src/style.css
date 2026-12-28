@@ -48,7 +48,7 @@ article { flex: none; width: min(33vw, 520px); height: min(74vh, 680px); border-
 article:nth-of-type(odd) { --tilt: -1.6deg; margin-top: 3vh; } article:nth-of-type(even) { --tilt: 1.4deg; margin-bottom: 3vh; }
 article h3 { font-size: clamp(34px, 3vw, 52px); } article p { margin-top: 12px; font-size: 18px; max-width: 24em; }
 .pale { background: #f4f4f3; color: var(--black); } .grey { background: #2d2d31; } .hot { background: var(--warm); color: var(--black); }
-.also { width: min(40vw, 620px); font: 700 clamp(28px, 3vw, 50px)/1.08 "Anybody Variable", sans-serif; font-stretch: 85%; letter-spacing: -.02em; padding: 0 5vw; box-sizing: content-box; }
+.also { flex: none; width: min(40vw, 620px); font-family: "Anybody Variable", "Arial Narrow", sans-serif; font-weight: 700; font-size: clamp(28px, 3vw, 50px); line-height: 1.08; text-wrap: balance; font-stretch: 85%; letter-spacing: -.02em; padding: 0 5vw; box-sizing: content-box; }
 .demo { flex: 1; min-height: 0; margin-bottom: 26px; position: relative; display: grid; place-items: center; }
 .clip b { grid-area: 1/1; background: #fff; color: var(--black); padding: 20px 26px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 25px); box-shadow: 0 24px 50px rgb(0 0 0 / .25); translate: 0 -78px; } .clip b + b { background: var(--black); color: #fff; animation: hop 3.6s var(--out) infinite; }
 @keyframes hop { 0%, 18% { translate: 0 -78px; opacity: 0; } 24% { opacity: 1; } 55%, 92% { translate: 0 66px; opacity: 1; } 100% { translate: 0 66px; opacity: 0; } }
