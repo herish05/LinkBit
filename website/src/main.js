@@ -1,9 +1,11 @@
 import "@fontsource-variable/onest";
 import "@fontsource-variable/anybody/standard.css";
 import "./style.css";
+import { CODE, SIZE } from "./code.js";
+import "./try.js";
 
 const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], root = document.documentElement;
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, clamp = (v) => Math.min(1, Math.max(0, v));
+let movie; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, clamp = (v) => Math.min(1, Math.max(0, v));
 
 // Downloads
 const at = "https://github.com/herish05/LinkBit/releases/latest/download/", ua = navigator.userAgent;
@@ -14,7 +16,7 @@ const systems = {
 };
 const own = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "windows" : /Linux|X11/i.test(ua) ? "linux" : "";
 const order = Object.keys(systems).sort((a, b) => (b === own) - (a === own));
-$("#files").innerHTML = order.map((k) => { const [n, f, w, s] = systems[k]; return `<a class="file" href="${at + f}" data-k="${k}"><b>${n}</b><span>${w}. ${s}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13m-6-6 6 6 6-6M5 21h14"/></svg>Download</i></a>`; }).join("");
+$("#files").innerHTML = order.map((k) => { const [n, f, w, s] = systems[k]; return `<a class="file${k === own ? " yours" : ""}" href="${at + f}" data-k="${k}"><b>${n}</b><span>${w}. ${s}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13m-6-6 6 6 6-6M5 21h14"/></svg>Download</i></a>`; }).join("");
 function how(k) {
   const [n, , , , t, c] = systems[k];
   $("#how").innerHTML = `<b>To install on ${n}:</b> ${t}${c ? `<code><span>${c}</span><button id="copy" type="button">Copy</button></code>Another Linux? Use the <a href="${at}LinkBit-linux.AppImage">AppImage, 170 MB</a>.` : ""}`;
@@ -22,6 +24,17 @@ function how(k) {
 }
 how(own || "linux"); all(".file").forEach((a) => a.addEventListener("click", () => how(a.dataset.k)));
 if (own) $("#mine").textContent = `Download for ${systems[own][0]}`;
+
+$("#qr").setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`); $("#qr").innerHTML = `<path shape-rendering="crispEdges" d="${CODE}"/>`;
+
+// Light and dark: the new look grows out of the button.
+const tint = () => { $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor; };
+$("#theme").addEventListener("click", (e) => {
+  const swap = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.theme = root.dataset.theme; } catch { /* Private mode: it lasts until the page is closed. */ } tint(); movie?.paint(); };
+  if (calm || !document.startViewTransition) return swap();
+  const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(swap).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 800, easing: "cubic-bezier(.7,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+}); tint();
 
 // Small moving pictures
 $(".music").innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="--h:${35 + 60 * Math.abs(Math.sin(i * 2.3 + 1))}%;animation-delay:${-i * 0.37}s;animation-duration:${0.7 + (i * 7 % 5) * 0.13}s"></i>`).join("");
@@ -32,7 +45,7 @@ const word = all("#word span"); $("#word").addEventListener("pointermove", (e) =
 const say = $("#private h2"); say.innerHTML = say.textContent.split(" ").map((w) => `<span>${w}</span>`).join(" "); const words = all("#private h2 span");
 
 // Scrolling drives everything
-const box = $("#film"), stage = $("#stage"), parts = all(".part"), head = $("header"), shelf = $("#features"), rail = $(".rail"); let movie, before = 0, room = 0;
+const box = $("#film"), stage = $("#stage"), parts = all(".part"), head = $("header"), shelf = $("#features"), rail = $(".rail"); let before = 0, room = 0;
 function measure() {
   const slide = innerWidth > 760 && innerWidth / innerHeight > 1.05; root.classList.toggle("slide", slide); room = slide ? rail.scrollWidth - innerWidth : 0;
   shelf.style.setProperty("--len", `${room + innerHeight}px`); if (!slide) rail.style.transform = ""; follow();

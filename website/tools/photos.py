@@ -45,7 +45,8 @@ def picture(name, w, h, seed, sky, far, near, sun, sunpos, horizon=.63, layers=6
     img[hz-1:hz+2] = img[hz-1:hz+2] * .6 + S * .16
     img *= (1 - .3 * ((x - .5) ** 2 + (y - .5) ** 2) * 1.6)[..., None]; img = img * 1.08; img = img * (1 + img * .12) / (1 + img * .55)
     out = (img.clip(0, 1) ** (1 / 2.2)); out = (out + rng.normal(0, .009, (H, W, 1))).clip(0, 1); Image.fromarray((out * 255).astype(np.uint8)).save(OUT + name + ".webp", quality=80, method=6)
-picture("lake", 900, 1950, 11, ["#16386b", "#5f7fae", "#f0a184", "#ffd9a0"], "#b57f8c", "#14202f", "#ffb469", (.62, .47))
-picture("fjord", 900, 620, 5, ["#0f4a63", "#5fb0b8", "#f6e7bd"], "#7fb2ab", "#0d2a2f", "#fff0b8", (.3, .4))
-picture("dusk", 900, 620, 23, ["#20254f", "#a34e72", "#ff9d6a"], "#a0607a", "#1b1830", "#ff8f5a", (.7, .5))
-picture("morning", 900, 620, 42, ["#2f7fc2", "#9fd0ee", "#fbf3dc"], "#8eb6c6", "#16343f", "#fff6d8", (.45, .33))
+# Greys only, and one orange sun: the pictures follow the colours of the page.
+picture("lake", 900, 1950, 11, ["#37383d", "#86868b", "#d3cfcc", "#f5e6da"], "#98969a", "#131315", "#ff7a35", (.62, .47))
+picture("fjord", 900, 620, 5, ["#45464b", "#acacb0", "#efefee"], "#a2a2a6", "#151517", "#ffffff", (.3, .4))
+picture("dusk", 900, 620, 23, ["#1d1d21", "#5b595d", "#cdb3a4"], "#7d7a7e", "#0f0f11", "#ff7030", (.7, .5))
+picture("morning", 900, 620, 42, ["#85878c", "#cbccce", "#f5f5f4"], "#aeafb2", "#1c1c1f", "#ffffff", (.45, .33))

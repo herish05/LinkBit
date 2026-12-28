@@ -9,7 +9,14 @@ const step = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 
 const track = (...keys) => (p) => { let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], u = step(p, a[0], b[0]); return a.slice(1).map((v, n) => v + (b[n + 1] - v) * u); };
 const rgb = (...c) => c.flatMap((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
 
-const SKY = track([0, ...rgb("#FF5A12", "#FF8A3C", "#FFC58F")], [1.6, ...rgb("#FF5A12", "#F2542A", "#FFB070")], [2.3, ...rgb("#0C1A28", "#12304A", "#C24A1C")], [3.1, ...rgb("#0C1A28", "#154063", "#2E78AC")], [3.75, ...rgb("#58B4F7", "#86CBFF", "#CBE9FF")], [4.5, ...rgb("#58B4F7", "#86CBFF", "#CBE9FF")], [5.1, ...rgb("#F6EADB", "#FBD9BB", "#FFFFFF")], [6, ...rgb("#F6EADB", "#FBD9BB", "#FFFFFF")]);
+const PAPER = rgb("#E9E9E8", "#F6F6F5", "#D6D6D5"), NIGHT = rgb("#0D0D0F", "#17171A", "#2B2B30");
+/** The page is light or dark; the arrival on the laptop is always at night. */
+const SKY = { light: track([1.7, ...PAPER], [2.35, ...NIGHT], [3.2, ...NIGHT], [3.8, ...PAPER]), dark: () => NIGHT };
+// The one colour: a sun that goes along with the photo. time, x, y, radius, softness
+const SUN = {
+  wide: track([0, 0.05, 0.0, 1.62, 0.012], [0.95, 1.45, 0, 1.72, 0.012], [1.75, 1.95, -0.62, 1.7, 0.012], [2.4, -0.7, -0.9, 1.1, 0.75], [3.1, -1.1, 0, 1.4, 1], [3.8, 2.55, 0.1, 1.5, 0.012], [4.5, 2.55, 0.1, 1.5, 0.012], [5.05, 0.25, -0.75, 1.05, 0.012], [6, 0.25, -0.65, 1.2, 0.012]),
+  tall: track([0, 0, 0.62, 1.2, 0.012], [0.95, 0.1, -1.2, 1.5, 0.012], [1.75, 0.4, -1.75, 1.5, 0.012], [2.4, 0, -1, 0.8, 0.75], [3.1, 0, -0.8, 1.1, 0.9], [3.8, 0.55, -1.3, 1.25, 0.012], [4.5, 0.55, -1.3, 1.25, 0.012], [5.05, 0.3, -1.1, 1.1, 0.012], [6, 0.3, -1.0, 1.2, 0.012]),
+};
 const TURN = Math.PI * 2;
 // time, x, y, z, turn x, turn y, turn z, size
 const WIDE = {
@@ -37,7 +44,7 @@ function plate(w, h, r) { const g = new THREE.ShapeGeometry(rounded(w, h, r), 20
 function studio(renderer) {
   const s = new THREE.Scene(); s.background = new THREE.Color("#0b0c10");
   const lamp = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  lamp("#ffffff", 9, 3, 9, -7, 3, 5); lamp("#ffffff", 5, 9, 2, 1, 8, 3); lamp("#ffd2b0", 8, 1.4, 9, 8, 0, 2); lamp("#bfe2ff", 5, 6, 5, -5, 1, -8); lamp("#ffffff", 1.2, 14, 8, 0, -8, 4);
+  lamp("#ffffff", 9, 3, 9, -7, 3, 5); lamp("#ffffff", 5, 9, 2, 1, 8, 3); lamp("#ffffff", 6, 1.4, 9, 8, 0, 2); lamp("#ffffff", 4, 6, 5, -5, 1, -8); lamp("#ffffff", 1.2, 14, 8, 0, -8, 4);
   return new THREE.PMREMGenerator(renderer).fromScene(s, 0.02).texture;
 }
 
@@ -74,10 +81,10 @@ export async function film({ back, front, calm }) {
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, transparent: true, ...o });
   const mesh = (g, m, to, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; };
-  const frame = new THREE.MeshPhysicalMaterial({ color: "#8d8a88", metalness: 1, roughness: 0.24 }), shell = new THREE.MeshPhysicalMaterial({ color: "#1c3a52", metalness: 0.55, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const frame = new THREE.MeshPhysicalMaterial({ color: "#8d8a88", metalness: 1, roughness: 0.24 }), shell = new THREE.MeshPhysicalMaterial({ color: "#2a2a2d", metalness: 0.55, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12 });
   const alu = new THREE.MeshPhysicalMaterial({ color: "#b9bcc2", metalness: 1, roughness: 0.33 }), black = new THREE.MeshPhysicalMaterial({ color: "#050506", roughness: 0.12, clearcoat: 1 });
   const glass = new THREE.MeshPhysicalMaterial({ color: "#000", roughness: 0.06, specularIntensity: 0.45, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.09 });
-  const shadowMap = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, "rgba(20,8,0,.62)"); r.addColorStop(.45, "rgba(20,8,0,.26)"); r.addColorStop(1, "rgba(20,8,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const shadowMap = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,.62)"); r.addColorStop(.45, "rgba(0,0,0,.26)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   const shadow = (w, h) => { const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, toneMapped: false }), scene); m.renderOrder = -1; return m; };
 
   // Phone
@@ -128,7 +135,7 @@ export async function film({ back, front, calm }) {
     J.forEach((f) => { a.setXYZ(n++, ...wrist); a.setXYZ(n++, ...out(f[0])); f.forEach((p) => put(out(p))); LINKS.forEach(([x, y]) => { a.setXYZ(n++, ...out(f[x])); a.setXYZ(n++, ...out(f[y])); }); }); a.needsUpdate = nodes.instanceMatrix.needsUpdate = true; }
 
   // Files on their way.
-  const cards = [["Holiday.mp4", "1.4 GB", "#FF6A1F", "#1D0D05"], 1, ["Notes.pdf", "820 KB", "#1D3B53", "#FFFFFF"], 2, ["Songs.zip", "310 MB", "#6FC3FF", "#08263C"], 3, ["Plan.docx", "64 KB", "#FFFFFF", "#161210"], 0].map((c) => { const o = new THREE.Group(), m = flat(tex(Array.isArray(c) ? file(...c) : print(P[c]))); mesh(plate(0.58, 0.731, 0.08), m, o, 0, 0, 0.012); mesh(slab(0.58, 0.731, 0.02, 0.08, 0.006), new THREE.MeshPhysicalMaterial({ color: "#fff", roughness: 0.4 }), o); scene.add(o); return o; });
+  const cards = [["Holiday.mp4", "1.4 GB", "#111113", "#FFFFFF"], 1, ["Notes.pdf", "820 KB", "#FFFFFF", "#111113"], 2, ["Songs.zip", "310 MB", "#3A3A3F", "#FFFFFF"], 3, ["Plan.docx", "64 KB", "#FFFFFF", "#111113"], 0].map((c) => { const o = new THREE.Group(), m = flat(tex(Array.isArray(c) ? file(...c) : print(P[c]))); mesh(plate(0.58, 0.731, 0.08), m, o, 0, 0, 0.012); mesh(slab(0.58, 0.731, 0.02, 0.08, 0.006), new THREE.MeshPhysicalMaterial({ color: "#fff", roughness: 0.4 }), o); scene.add(o); return o; });
 
   // Fixed drawing order, so that a fading picture always lies on top of the screen behind it.
   lock.renderOrder = desk.children[0].renderOrder = 1; page.renderOrder = dropped.renderOrder = mirror.renderOrder = 2; hand.renderOrder = 4; scene.traverse((o) => { if (o.material === glass) o.renderOrder = 3; }); cards.forEach((c) => { c.children[0].renderOrder = 4; });
@@ -137,11 +144,11 @@ export async function film({ back, front, calm }) {
   function size() { const w = front.clientWidth, h = front.clientHeight; if (!w || !h) return; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); wide = w / h > 1.05; camera.aspect = w / h; const t = Math.tan(14 * Math.PI / 180) * 2; camera.position.set(0, 0, wide ? Math.max(10, 8.4 / camera.aspect / t) : Math.max(12, 3.5 / camera.aspect / t)); camera.updateProjectionMatrix(); U.px.value = HU.px.value = h * ratio / t; }
   new ResizeObserver(() => { size(); if (!raf) draw(0); }).observe(front);
   const place = (o, [x, y, z, rx, ry, rz, s]) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.setScalar(s); }, show = (o, v) => { o.visible = v > 0.01; o.material.opacity = v; };
-  const A = V(0, 0, 0), B = V(0, 0, 0), INK = [new THREE.Color("#fff1e2"), new THREE.Color("#ffb27a")];
+  const A = V(0, 0, 0), B = V(0, 0, 0), INK = [new THREE.Color("#ffffff"), new THREE.Color("#ffffff")];
 
   function draw(dt) {
     T += dt; sx += (mx - sx) * Math.min(1, dt * 4); sy += (my - sy) * Math.min(1, dt * 4); const K = wide ? WIDE : TALL, idle = calm ? 0 : 1;
-    paint(calm ? 3 : T, SKY(p));
+    const view = camera.position.z * Math.tan(14 * Math.PI / 180) * 2, S = SUN[wide ? "wide" : "tall"](p); paint(calm ? 3 : T, SKY[document.documentElement.dataset.theme === "dark" ? "dark" : "light"](p), S.map((v, i) => (v + (i < 2 ? [-sx, sy][i] * 0.25 : 0)) / view));
     place(phone, K.phone(p)); phone.position.y += Math.sin(T * 0.9) * 0.04 * idle; phone.rotation.y += sx * 0.35 + Math.sin(T * 0.6) * 0.05 * idle; phone.rotation.x += sy * 0.22;
     place(laptop, K.laptop(p)); laptop.position.y += Math.sin(T * 0.7 + 1) * 0.02 * idle; laptop.rotation.y += sx * 0.1; laptop.rotation.x += sy * 0.05; laptop.visible = p > 1.5; lid.rotation.x = 1.52 - 1.72 * step(p, 1.75, 2.4);
     place(hand, K.hand(p)); hand.visible = p > 0.55 && p < 3.4; const fist = step(p, 1.28, 1.5) - step(p, 2.62, 2.8); hand.rotation.z += Math.sin(T * 1.1) * 0.03 * idle; hand.position.x += sx * 0.12;
@@ -168,6 +175,8 @@ export async function film({ back, front, calm }) {
   return {
     to(v) { if (calm) { const s = STILLS.findLast((x) => v >= x - 0.55) ?? 0; if (s !== p) { p = s; draw(0); } } else want = v; },
     run(v) { run = v; if (v) wake(); },
+    /** After the page changed between light and dark. */
+    paint() { if (!raf) draw(0); },
     /** For taking a picture of one moment. */
     at(v) { run = false; cancelAnimationFrame(raf); raf = 0; p = want = v; draw(0); },
   };

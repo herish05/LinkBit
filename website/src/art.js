@@ -1,6 +1,6 @@
 // What the screens in the 3D scene show. The landscapes come from tools/photos.py.
 import lake from "./img/lake.webp"; import fjord from "./img/fjord.webp"; import dusk from "./img/dusk.webp"; import morning from "./img/morning.webp";
-const FONT = "'Onest Variable', system-ui, sans-serif", INK = "#161210", CREAM = "#F8F3EA", WARM = "#FF6A1F", COOL = "#6FC3FF";
+const FONT = "'Onest Variable', system-ui, sans-serif", INK = "#111113", PAPER = "#F4F4F3", SOFT = "#E1E1DF", MUTE = "#6B6B70", WARM = "#FF5A1F";
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export const pictures = () => Promise.all([lake, fjord, dusk, morning].map(load));
 
@@ -23,25 +23,25 @@ export const phoneScreen = (P) => canvas(720, 1560, (g, w, h) => {
 
 /** A tall page. The phone and the window on the laptop scroll it together. */
 export const feed = (P) => canvas(720, 3120, (g, w, h) => {
-  g.fillStyle = CREAM; g.fillRect(0, 0, w, h);
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
   ["Fjord", "Last light", "Early start", "The lake"].forEach((s, i) => {
     const y = i * 780; pic(g, P[[1, 2, 3, 0][i]], 28, y + 28, w - 56, 560, 56);
-    text(g, s, 60, y + 664, 54, INK, 750); text(g, ["Boat leaves at nine", "From the terrace", "Coffee first", "One more swim"][i], 60, y + 714, 32, "#7B7068", 500);
-    box(g, w - 150, y + 624, 90, 90, 45, [COOL, WARM, "#1D3B53", WARM][i]);
+    text(g, s, 60, y + 664, 54, INK, 750); text(g, ["Boat leaves at nine", "From the terrace", "Coffee first", "One more swim"][i], 60, y + 714, 32, MUTE, 500);
+    box(g, w - 150, y + 624, 90, 90, 45, [SOFT, WARM, SOFT, SOFT][i]);
   });
 });
 
 export const laptopScreen = (P) => canvas(1800, 1125, (g, w, h) => {
   pic(g, P[3], 0, 0, w, h, 0);
-  box(g, w / 2 - 170, h - 96, 340, 76, 26, "rgba(255,255,255,.55)"); [WARM, COOL, INK, "#fff"].forEach((c, i) => box(g, w / 2 - 146 + i * 76, h - 84, 52, 52, 16, c));
-  g.shadowColor = "rgba(10,30,50,.45)"; g.shadowBlur = 80; g.shadowOffsetY = 30; box(g, 90, 90, 830, 850, 44, CREAM); g.shadowColor = "transparent";
-  text(g, "LinkBit", 146, 180, 46, INK, 800); box(g, 700, 136, 164, 60, 30, "#DDF1E0"); text(g, "Connected", 782, 175, 25, "#14532B", 600, "center");
-  box(g, 130, 236, 750, 300, 36, "#1D3B53"); pic(g, P[0], 166, 268, 110, 236, 20);
-  text(g, "My phone", 320, 344, 48, "#fff", 700); text(g, "By cable, battery 82%", 320, 392, 29, "#BFDDF2", 500); box(g, 320, 428, 200, 72, 36, COOL); text(g, "Mirror", 420, 474, 29, "#08263C", 650, "center");
-  box(g, 130, 560, 365, 340, 36, WARM); text(g, "Send", 168, 630, 42, "#1D0D05", 750); text(g, "Drop files here", 168, 674, 27, "#4A1D05", 500);
-  g.strokeStyle = "#1D0D05"; g.lineWidth = 12; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(410, 836); g.lineTo(410, 736); g.moveTo(368, 778); g.lineTo(410, 736); g.lineTo(452, 778); g.stroke();
-  box(g, 515, 560, 365, 340, 36, "#EAE1D3"); text(g, "Playing", 553, 630, 42, INK, 750); text(g, "From the phone", 553, 674, 27, "#7B7068", 500);
-  for (let i = 0; i < 11; i++) { const b = 30 + 90 * Math.abs(Math.sin(i * 1.9 + 1)); box(g, 553 + i * 27, 852 - b, 15, b, 7, i < 6 ? WARM : "#C9BBA6"); }
+  box(g, w / 2 - 170, h - 96, 340, 76, 26, "rgba(255,255,255,.55)"); [WARM, INK, MUTE, "#fff"].forEach((c, i) => box(g, w / 2 - 146 + i * 76, h - 84, 52, 52, 16, c));
+  g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 80; g.shadowOffsetY = 30; box(g, 90, 90, 830, 850, 44, PAPER); g.shadowColor = "transparent";
+  text(g, "LinkBit", 146, 180, 46, INK, 800); box(g, 700, 136, 164, 60, 30, SOFT); text(g, "Connected", 782, 175, 25, INK, 600, "center");
+  box(g, 130, 236, 750, 300, 36, INK); pic(g, P[0], 166, 268, 110, 236, 20);
+  text(g, "My phone", 320, 344, 48, "#fff", 700); text(g, "By cable, battery 82%", 320, 392, 29, "#B4B4B8", 500); box(g, 320, 428, 200, 72, 36, "#fff"); text(g, "Mirror", 420, 474, 29, INK, 650, "center");
+  box(g, 130, 560, 365, 340, 36, WARM); text(g, "Send", 168, 630, 42, INK, 750); text(g, "Drop files here", 168, 674, 27, INK, 500);
+  g.strokeStyle = INK; g.lineWidth = 12; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(410, 836); g.lineTo(410, 736); g.moveTo(368, 778); g.lineTo(410, 736); g.lineTo(452, 778); g.stroke();
+  box(g, 515, 560, 365, 340, 36, SOFT); text(g, "Playing", 553, 630, 42, INK, 750); text(g, "From the phone", 553, 674, 27, MUTE, 500);
+  for (let i = 0; i < 11; i++) { const b = 30 + 90 * Math.abs(Math.sin(i * 1.9 + 1)); box(g, 553 + i * 27, 852 - b, 15, b, 7, i < 6 ? WARM : "#B9B9BB"); }
 });
 
 export const file = (name, size, color, ink) => canvas(460, 580, (g, w, h) => {

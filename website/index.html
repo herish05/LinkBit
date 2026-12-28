@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LinkBit: your phone and computer, connected</title>
 <meta name="description" content="Grab a photo from your Android phone with your hand and drop it on your computer. LinkBit shares files, mirrors the screen and more, directly between your own devices.">
-<meta name="theme-color" content="#FF6A1F">
+<meta name="theme-color" content="#f3f3f2">
+<script>document.documentElement.dataset.theme=(()=>{try{return localStorage.theme}catch{}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LinkBit">
@@ -16,8 +17,9 @@
 <body>
 <a class="skip" href="#download">Skip to downloads</a>
 <header>
-  <a class="brand" href="#top" aria-label="LinkBit, to the top"><img src="./icon.svg" alt="" width="32" height="32"><span>LinkBit</span></a>
-  <nav aria-label="Main"><a href="#features">Features</a><a href="#start">Set up</a><a href="#private">Privacy</a><a href="#questions">Questions</a></nav>
+  <a class="brand" href="#top" aria-label="LinkBit, to the top"><svg viewBox="12 10 76 80" aria-hidden="true"><path stroke="currentColor" d="M66.96 41.94v2.87a7.84 7.84 0 0 1-7.84 7.84H28.16a7.84 7.84 0 0 1-7.84-7.84V26.57a7.84 7.84 0 0 1 7.84-7.84h30.96a7.84 7.84 0 0 1 7.84 7.84v2.02"/><path stroke="#ff5a1f" d="M46.82 45.97v-2.86a7.84 7.84 0 0 1 7.84-7.84h17.18a7.84 7.84 0 0 1 7.84 7.84v30.32a7.84 7.84 0 0 1-7.84 7.84H54.66a7.84 7.84 0 0 1-7.84-7.84v-14.1"/></svg><span>LinkBit</span></a>
+  <nav aria-label="Main"><a href="#try">Try it</a><a href="#features">Features</a><a href="#start">Set up</a><a href="#private">Privacy</a><a href="#questions">Questions</a></nav>
+  <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path class="half" fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></svg></button>
   <a class="get" href="#download">Download</a>
 </header>
 <main id="top">
@@ -49,17 +51,31 @@
     </div>
   </section>
 
+  <section id="try" aria-labelledby="yt">
+    <h2 id="yt">Try it here</h2>
+    <div class="pick" role="tablist" aria-label="What to try"><button role="tab" type="button" data-k="photo">Send a photo</button><button role="tab" type="button" data-k="text">Copy text</button><button role="tab" type="button" data-k="mouse">Move the mouse</button><button role="tab" type="button" data-k="ring">Find the phone</button></div>
+    <div id="table" data-on="photo">
+      <div class="ph"><div class="grid" data-for="photo" id="onphone"></div><div data-for="text"><p class="bubble"><small>From the computer</small><span id="got"></span></p></div><div data-for="mouse"><div class="touch" id="touch">Slide here. Tap to click.</div></div><div class="mid2" data-for="ring"><button class="big" id="hush" type="button">Found it</button></div></div>
+      <div class="pc"><div class="grid" data-for="photo" id="onpc"></div><div data-for="text"><textarea id="typed" aria-label="Text to copy" maxlength="140" spellcheck="false">See you at the lake at nine. Bring the good coffee.</textarea></div><div data-for="mouse"><div class="keys"><i></i><i></i><i></i></div><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9.500-7 1.700-3.800 6.300z"/></svg></div><div class="mid2" data-for="ring"><button class="big" id="call" type="button">Ring my phone</button></div></div>
+    </div>
+    <p id="told" aria-live="polite"></p>
+  </section>
+
   <section id="features" aria-labelledby="ft">
     <div class="pin">
       <div class="rail">
         <h2 id="ft">And while they’re talking</h2>
-        <article class="a"><div class="demo clip" aria-hidden="true"><b>Flat 4, 12 Lake Road</b><b>Flat 4, 12 Lake Road</b></div><h3>One clipboard</h3><p>Copy on the computer, paste on the phone. The way back takes one tap.</p></article>
-        <article class="b"><div class="demo note" aria-hidden="true"><div><b>Maya</b>Are you coming?</div><div class="me">On my way</div></div><h3>Messages and calls</h3><p>Read, reply and answer without picking the phone up.</p></article>
-        <article class="c"><div class="demo scan" aria-hidden="true"><div><u></u><u></u><u></u><u></u><u></u><s></s></div></div><h3>Camera and scanner</h3><p>Ask the phone for a photo or a scan. Scans become clean PDF pages.</p></article>
-        <article class="d"><div class="demo pad" id="pad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.200 1.700L9.500 19z"/></svg></div><h3>Touchpad in your pocket</h3><p>Move the mouse, type and change slides from the sofa.</p></article>
-        <article class="e"><div class="demo music" aria-hidden="true"></div><h3>Music control</h3><p>See and control what the phone plays.</p></article>
-        <article class="f"><div class="demo ring" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Find my phone</h3><p>It rings at full volume, even on silent.</p></article>
-        <p class="also">Also: browse the other device’s folders, open links on the computer, and connect again by itself.</p>
+        <article class="hot"><div class="demo clip" aria-hidden="true"><b>Flat 4, 12 Lake Road</b><b>Flat 4, 12 Lake Road</b></div><h3>One clipboard</h3><p>Copy on the computer, paste on the phone. The way back takes one tap.</p></article>
+        <article class="grey"><div class="demo note" aria-hidden="true"><div><b>Maya</b>Are you coming?</div><div class="me">On my way</div></div><h3>Messages and calls</h3><p>Read, reply and answer without picking the phone up.</p></article>
+        <article class="pale"><div class="demo scan" aria-hidden="true"><div><u></u><u></u><u></u><u></u><u></u><s></s></div></div><h3>Camera and scanner</h3><p>Ask the phone for a photo or a scan. Scans become clean PDF pages.</p></article>
+        <article><div class="demo pad" id="pad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.200 1.700L9.500 19z"/></svg></div><h3>Touchpad in your pocket</h3><p>Move the mouse, type and change slides from the sofa.</p></article>
+        <article class="grey"><div class="demo music" aria-hidden="true"></div><h3>Music control</h3><p>See and control what the phone plays.</p></article>
+        <article class="hot"><div class="demo ring" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Find my phone</h3><p>It rings at full volume, even on silent.</p></article>
+        <article class="grey"><div class="demo play" aria-hidden="true"></div><h3>Play without copying</h3><p>Watch the phone’s videos and hear its music on the computer.</p></article>
+        <article class="pale"><div class="demo later" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></div><h3>Send later</h3><p>The other device is off? The files leave by themselves when it returns.</p></article>
+        <article><div class="demo slides" aria-hidden="true"><i></i><i></i><i></i></div><h3>Slide remote</h3><p>Turn your slides from the phone while you talk.</p></article>
+        <article class="pale"><div class="demo url" aria-hidden="true"><span>wikipedia.org/Lake</span></div><h3>Links jump over</h3><p>Share a page on one device, and it opens in the browser of the other.</p></article>
+        <p class="also">It starts with the computer, waits quietly, and connects again by itself.</p>
       </div>
     </div>
   </section>
@@ -86,7 +102,18 @@
     <h2 id="dt">Get LinkBit</h2>
     <div id="files"></div>
     <div id="how" aria-live="polite"></div>
+    <div class="scanme"><svg id="qr" role="img" aria-label="QR code that opens this page"></svg><p><b>Now the phone</b>Point its camera at the code. This page opens there, and you can download the Android app.</p></div>
     <p class="fine">You need it on both your phone and your computer. This is a test version. <a href="https://github.com/herish05/LinkBit/releases">All versions and checksums</a></p>
+  </section>
+
+  <section id="next" aria-labelledby="nt">
+    <div><h2 id="nt">Coming next</h2><p>Planned, not ready yet. No dates, so that we do not promise too much.</p></div>
+    <ul>
+      <li>The phone as a webcam<span>Use its good camera in video calls</span></li>
+      <li>One app in its own window<span>Open a single phone app on the computer</span></li>
+      <li>Hand gestures on Windows<span>Today they need Linux with X11</span></li>
+      <li>iPhone and Mac<span>Pairing and sharing, with the same protocol</span></li>
+    </ul>
   </section>
 
   <section id="questions" aria-labelledby="qt">
