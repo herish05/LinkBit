@@ -109,7 +109,7 @@ export function HandCard({ s, save }: { s: Settings; save: (p: Partial<Settings>
       <Heading action={<Button small onClick={() => setOn(!on)}>{on ? "Stop" : "Try it"}</Button>}>Hand gestures</Heading>
       {on ? <Practice /> : <GrabDemo className="mt-4" />}
       <div className="mt-4">
-        <Switch title="Drop here by hand" on={s.hand} onChange={(hand) => save({ hand })}>When you grab something on the phone, the webcam turns on for up to 30 seconds. Hold your open hand in front of it, and the picture opens here.</Switch>
+        <Switch title="Drop here by hand" on={s.hand} onChange={(hand) => save({ hand })}>The webcam turns on when the phone sees your open hand, so it is ready in time, and stays on for up to 30 seconds after you grab something there. Hold your open hand in front of it, and the picture opens here.</Switch>
         <Switch title="Also grab from this computer" on={s.hand && s.hand_watch} onChange={(hand_watch) => save(hand_watch ? { hand: true, hand_watch } : { hand_watch, hand_more: false })}>Close an open hand to pick up the window in front. The webcam stays on while a phone is connected, so turn this off before a video call.</Switch>
         <Switch title="Wave and pause" on={s.hand && s.hand_watch && s.hand_more} onChange={(hand_more) => save(hand_more ? { hand: true, hand_watch: true, hand_more } : { hand_more })}>Wave left or right to turn pages, slides and photos. Hold up two fingers to pause or play. This also keeps the webcam on.</Switch>
       </div>

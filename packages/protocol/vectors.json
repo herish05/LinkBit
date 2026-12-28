@@ -128,6 +128,9 @@
    "what": "picture"
   },
   {
+   "type": "HAND_NEAR"
+  },
+  {
    "type": "HAND_TAKE",
    "req": 11,
    "id": 5

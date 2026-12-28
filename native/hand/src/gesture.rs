@@ -33,8 +33,10 @@ pub fn pose(reach: &[f32; 4]) -> Pose {
     let (long, short) = (reach.map(|v| v > 1.1), reach.map(|v| v < 0.95));
     let n = |f: [bool; 4]| f.iter().filter(|v| **v).count();
     match (n(long), n(short)) {
-        (4, _) | (3, 0) => Pose::Open,
+        (3 | 4, _) => Pose::Open,
         (0, 3 | 4) => Pose::Fist,
+        // Half hidden fingers read as neither; together they still tell a closed hand.
+        (0, 2) if reach.iter().sum::<f32>() < 3.7 => Pose::Fist,
         (2, 2) if long[0] && long[1] => Pose::Two,
         _ => Pose::Other,
     }
@@ -55,17 +57,21 @@ const NEAR: f32 = 0.06;
 /// A hand may be lost for this long, for example while it moves quickly or closes.
 const LOST: u64 = 800;
 /// How long an open hand must rest before it can grab.
-const REST: u64 = 200;
+const REST: u64 = 120;
 /// Time to close, or to open, the hand.
 const TURN: u64 = 1000;
 /// An open hand held still for this long drops as well: on the way over it is rarely seen closed.
-const OFFER: u64 = 700;
+const OFFER: u64 = 350;
+/// A pose that comes back after this long was never left: the pictures between were misread.
+const BLINK: u64 = 170;
 
 #[derive(Default)]
 pub struct Machine {
     pose: Option<Pose>,
     since: u64,
     count: u32,
+    /// The pose before this one: since when, how many pictures, and when it was last seen.
+    past: Option<(Pose, u64, u32, u64)>,
     first: u64,
     last: Option<u64>,
     /// When the hand last rested open, and last was closed.
@@ -83,8 +89,16 @@ impl Machine {
             if self.last.is_some_and(|l| t.saturating_sub(l) > LOST) { *self = Machine { quiet: self.quiet, ..Default::default() } }
             return None;
         };
-        if self.last.replace(t).is_none() { self.first = t }
-        if self.pose != Some(s.pose) { (self.pose, self.since, self.count, self.told) = (Some(s.pose), t, 0, false) }
+        let last = self.last.replace(t);
+        if last.is_none() { self.first = t }
+        if self.pose != Some(s.pose) {
+            let old = self.pose.zip(last).map(|(p, l)| (p, self.since, self.count, l));
+            (self.since, self.count) = match self.past {
+                Some((p, since, count, l)) if p == s.pose && t - l <= BLINK => (since, count),
+                _ => { self.told = false; (t, 0) }
+            };
+            (self.pose, self.past) = (Some(s.pose), old);
+        }
         self.count += 1;
         if matches!(s.pose, Pose::Fist | Pose::Two) { self.path.clear() }
         else { self.path.push_back((t, s.x, s.y)) }
@@ -106,7 +120,7 @@ impl Machine {
             _ => None,
         };
         if let Some(a) = act {
-            (self.open, self.fist) = (None, None);
+            (self.open, self.fist, self.past) = (None, None, None);
             self.path.clear();
             self.quiet = t + if matches!(a, Act::Two) { 300 } else { 1000 };
         }

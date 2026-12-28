@@ -38,8 +38,12 @@ pub struct Eye {
     palm: Net,
     hand: Net,
     follow: Option<Area>,
+    /// Pictures in a row without a hand where one was.
+    missed: u8,
 }
 
+/// How many pictures a lost hand is looked for in its last place.
+const MISSES: u8 = 8;
 const PALM: usize = 192;
 const HAND: usize = 224;
 
@@ -111,7 +115,7 @@ impl Area {
 
 impl Eye {
     pub fn new() -> TractResult<Eye> {
-        Ok(Eye { palm: net(include_bytes!("../models/palm.onnx"), PALM)?, hand: net(include_bytes!("../models/hand.onnx"), HAND)?, follow: None })
+        Ok(Eye { palm: net(include_bytes!("../models/palm.onnx"), PALM)?, hand: net(include_bytes!("../models/hand.onnx"), HAND)?, follow: None, missed: 0 })
     }
 
     /// Whether the last picture had a hand, so the next one is quick to read.
@@ -121,9 +125,16 @@ impl Eye {
     pub fn look(&mut self, p: &Picture) -> TractResult<Option<Hand>> {
         if p.w < 2 || p.h < 2 || p.rgb.len() < p.w * p.h * 3 { return Ok(None) }
         if let Some(a) = self.follow.take() {
-            if let Some(h) = self.points(p, a)? { return Ok(Some(h)) }
+            if let Some(h) = self.points(p, a)? { self.missed = 0; return Ok(Some(h)) }
+            // A hand that closes fast is blurred, and the first network knows open palms best. So the
+            // same place is looked at a few more times.
+            self.missed += 1;
+            if self.missed <= MISSES { self.follow = Some(a) } else { self.missed = 0 }
         }
-        match self.find(p)? { Some(a) => self.points(p, a), None => Ok(None) }
+        match self.find(p)? {
+            Some(a) => { let h = self.points(p, a)?; if h.is_some() { self.missed = 0 } Ok(h) }
+            None => Ok(None),
+        }
     }
 
     fn find(&self, p: &Picture) -> TractResult<Option<Area>> {

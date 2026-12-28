@@ -93,7 +93,7 @@ Use a physical phone with [USB debugging](USB_SETUP.md). Install with `adb insta
 
 1. On the phone, open **Hand gestures** on Home, turn it on and finish the steps it asks for. On the computer choose **Set up hand gestures**. Use **Try it** on both.
 2. Open a photo in the gallery. Show an open hand to the phone, close it. The picture shrinks into the message. Before that, a hint must appear and follow the hand. Within 30 seconds hold an open hand still in front of the webcam. The picture opens on the computer.
-3. Check that the webcam light is off before the grab and goes off after the drop.
+3. Check that the webcam light is off while no hand is in front of the phone, comes on when the phone sees an open hand, and goes off a few seconds after the drop.
 4. Turn on **Also grab from this computer** and do it the other way round.
 5. Grab in a banking app. A message says that the app does not allow it, or the picture is black.
 6. Turn on **Wave and pause** and try it in the gallery, a video and a presentation.

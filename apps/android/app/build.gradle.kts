@@ -19,8 +19,8 @@ android {
         applicationId = "com.mdlink.app"
         minSdk = 29 // TLS 1.3 and audio playback capture both start at Android 10.
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5.1"
+        versionCode = 8
+        versionName = "0.5.2"
         // Phones only: the hand reader brings native code for each kind of processor.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // Needs a real phone with its screen on; see docs/TESTING_GUIDE.md.

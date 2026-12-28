@@ -15,10 +15,12 @@ class Gestures {
     companion object {
         private const val NEAR = 0.06f
         private const val LOST = 800L
-        private const val REST = 200L
+        private const val REST = 120L
         private const val TURN = 1000L
         /** An open hand held still for this long drops as well: on the way over it is rarely seen closed. */
-        private const val OFFER = 700L
+        private const val OFFER = 350L
+        /** A pose that comes back after this long was never left: the pictures between were misread. */
+        private const val BLINK = 170L
 
         /** A hand nearer than this no longer fits in the picture. */
         const val CLOSE = 0.42f
@@ -30,8 +32,10 @@ class Gestures {
         fun pose(reach: FloatArray): Pose {
             val long = reach.count { it > 1.1f }; val short = reach.count { it < .95f }
             return when {
-                long == 4 || long == 3 && short == 0 -> Pose.OPEN
+                long >= 3 -> Pose.OPEN
                 long == 0 && short >= 3 -> Pose.FIST
+                // Half hidden fingers read as neither; together they still tell a closed hand.
+                long == 0 && short == 2 && reach.sum() < 3.7f -> Pose.FIST
                 long == 2 && short == 2 && reach[0] > 1.1f && reach[1] > 1.1f -> Pose.TWO
                 else -> Pose.OTHER
             }
@@ -49,6 +53,9 @@ class Gestures {
     private var pose: Pose? = null
     private var since = 0L
     private var count = 0
+    /** The pose before this one: since when, how many pictures, and when it was last seen. */
+    private class Past(val pose: Pose, val since: Long, val count: Int, val last: Long)
+    private var past: Past? = null
     private var first = 0L
     private var last: Long? = null
     private var open: Long? = null
@@ -57,14 +64,20 @@ class Gestures {
     private var told = false
     private val path = ArrayDeque<Triple<Long, Float, Float>>()
 
-    private fun forget() { pose = null; since = 0; count = 0; last = null; open = null; fist = null; told = false; path.clear() }
+    private fun forget() { pose = null; past = null; since = 0; count = 0; last = null; open = null; fist = null; told = false; path.clear() }
 
     /** [t] in milliseconds. [holding]: another device has something to drop here. [more]: waves and two fingers count. */
     fun step(t: Long, seen: SeenHand?, holding: Boolean, more: Boolean): Gesture? {
         val s = seen?.takeIf { it.size >= NEAR } ?: run { if (last?.let { t - it > LOST } == true) forget(); return null }
-        if (last == null) first = t
+        val before = last
+        if (before == null) first = t
         last = t
-        if (pose != s.pose) { pose = s.pose; since = t; count = 0; told = false }
+        if (pose != s.pose) {
+            val old = pose?.let { Past(it, since, count, before ?: t) }
+            val p = past
+            if (p != null && p.pose == s.pose && t - p.last <= BLINK) { since = p.since; count = p.count } else { since = t; count = 0; told = false }
+            pose = s.pose; past = old
+        }
         count++
         if (s.pose == Pose.FIST || s.pose == Pose.TWO) path.clear() else path.addLast(Triple(t, s.x, s.y))
         while (path.isNotEmpty() && t - path.first().first > 600) path.removeFirst()
@@ -84,7 +97,7 @@ class Gestures {
             Pose.TWO -> if (more && !told && t - since >= 700) { told = true; Gesture.TWO } else null
             Pose.OTHER -> null
         } ?: return null
-        open = null; fist = null; path.clear()
+        open = null; fist = null; past = null; path.clear()
         quiet = t + if (g == Gesture.TWO) 300 else 1000
         return g
     }

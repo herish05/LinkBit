@@ -342,6 +342,19 @@ class InteropTest {
         until("dropped on the computer") { File(d.dl, "Screen.jpg").let { it.exists() && it.length() == 5000L } }
         d.ask("take * $held")
         d.event("notice")
+        // Told before the picture is ready: the computer may ask at once, and gets it as soon as it is there.
+        p.node.handNear(); d.event("hand_near")
+        val late = java.util.concurrent.CompletableFuture<Source>()
+        val before = d.lines.count { it["event"]?.jsonPrimitive?.content == "hand_hold" }
+        assertEquals(1, p.node.grab("picture") { late.get() })
+        until("told early") { d.lines.count { it["event"]?.jsonPrimitive?.content == "hand_hold" } > before }
+        d.ask("take * ${d.lines.last { it["event"]?.jsonPrimitive?.content == "hand_hold" }["id"]!!.jsonPrimitive.content}")
+        Thread.sleep(300)
+        late.complete(src(file("Late.jpg", 6000)))
+        until("the late picture") { File(d.dl, "Late.jpg").let { it.exists() && it.length() == 6000L } }
+        // When there is no picture after all, nothing stays held.
+        p.node.grab("picture") { error("none") }; p.node.letGo()
+        until("let go") { d.lines.last { it["event"]?.jsonPrimitive?.content == "hand_hold" }["id"]!!.jsonPrimitive.content == "0" }
         d.ask("grab ${file("Desk.png", 7000).path}")
         until("the phone is told") { p.events.any { it is Event.Hand && it.id > 0 && it.what == "picture" } }
         val req = p.node.take(d.id, p.events.filterIsInstance<Event.Hand>().last { it.id > 0 }.id)

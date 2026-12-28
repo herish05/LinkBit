@@ -193,6 +193,8 @@ pub enum Msg {
     Capture { req: u64, kind: String },
     /// Something is held in the hand here for `HOLD_SECONDS`; `id` 0 means no longer. `what` is "picture" or "file".
     HandHold { id: u64, #[serde(default)] what: String },
+    /// An open hand is in front of this device, so something may be held soon: get the camera ready.
+    HandNear,
     /// Asks for what is held. Answered like FS_PULL.
     HandTake { req: u64, id: u64 },
     /// The phone as this computer's touchpad and keyboard. "start" asks for permission; then

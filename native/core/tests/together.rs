@@ -118,6 +118,8 @@ async fn a_grabbed_file_is_dropped_once() {
     let file = d.path().join("Screen.png");
     std::fs::write(&file, PNG).unwrap();
     let (mut seen, mut own) = (b.subscribe(), a.subscribe());
+    a.hand_near().await;
+    event(&mut seen, |e| matches!(e, Event::HandNear { from: f } if f == from).then_some(())).await;
     assert_eq!(a.grab(file, "picture").await, 1);
     let id = event(&mut seen, |e| match e { Event::HandHold { from: f, id, what } if f == from && what == "picture" => Some(id), _ => None }).await;
 

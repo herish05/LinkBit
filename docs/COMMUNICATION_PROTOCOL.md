@@ -46,7 +46,7 @@ QR contents: `mdlink://pair?v=1&id=<device id>&s=<128-bit secret>&p=<port>&h=<ad
 | Notifications | `NOTIFICATION {note}`, `NOTIFICATION_GONE {id}` from the phone, `NOTIFICATION_ACT {id, action, text}` to it. After connecting the phone sends `NOTIFICATION_GONE` with an empty id, then its list marked `silent` |
 | Playing media | `NOW_PLAYING {media}` from the phone, `MEDIA_CONTROL {action, position_ms}` to it |
 | Camera | `CAPTURE {req, kind}` to the phone, `kind` is `photo` or `scan`. It answers like `FS_PULL`: a transfer whose `pull` is `req`, or `FS_ENTRIES` with an error |
-| Hand gestures | `HAND_HOLD {id, what}` to every connected device when something is grabbed; `id` 0 means it is no longer held. `HAND_TAKE {req, id}` asks for it within 30 seconds and is answered like `FS_PULL`. The first device that takes it gets it |
+| Hand gestures | `HAND_HOLD {id, what}` to every connected device when something is grabbed; `id` 0 means it is no longer held. `HAND_TAKE {req, id}` asks for it within 30 seconds and is answered like `FS_PULL`. The first device that takes it gets it. `HAND_NEAR` says that an open hand rests in front of the sender, so the others can have their camera ready |
 | Touchpad | `POINTER {action, dx, dy, text}` to the computer, `POINTER_STATE {state}` back: `allowed`, `asking`, `denied`, `unsupported`. The phone begins with `start`; anything else is dropped until the owner has allowed it. Actions: `move`, `scroll`, `down`, `up`, `click`, `right`, `text`, `key` (such as `ctrl+c`), `stop` |
 | Find my phone | `RING {on}` to the phone, which answers `RING {on}` when it starts and when it stops |
 

@@ -55,3 +55,38 @@ fn shared_gestures() {
         assert_eq!(Value::from(got), s["want"], "{}", s["name"]);
     }
 }
+
+/// How long reading takes, and which poor pictures are still read. Run: cargo test --release -p mdlink-hand speed -- --ignored --nocapture
+#[test]
+#[ignore]
+fn speed() {
+    let t = std::time::Instant::now();
+    Eye::new().unwrap();
+    println!("loading {:?}", t.elapsed());
+    for name in ["open", "fist"] {
+        let (w, h, rgb) = read(name);
+        let i = image::RgbImage::from_raw(w as u32, h as u32, rgb).unwrap();
+        // As from a webcam: the hand is a part of the picture.
+        let i = image::DynamicImage::from(i).resize(300, 300, image::imageops::Triangle).to_rgb8();
+        let mut room = image::RgbImage::from_pixel(640, 480, image::Rgb([90; 3]));
+        image::imageops::overlay(&mut room, &i, 170, 90);
+        for blur in [0., 2., 4., 6., 8.] {
+            let b = if blur > 0. { image::imageops::blur(&room, blur) } else { room.clone() };
+            let p = Picture { w: 640, h: 480, rgb: b.as_raw() };
+            let mut fresh = Eye::new().unwrap();
+            let first = fresh.look(&p).unwrap().map(|h| (pose(&h.reach), h.score, h.reach));
+            // The same picture after a clear one, so the place of the hand is known.
+            let mut e = Eye::new().unwrap();
+            e.look(&Picture { w: 640, h: 480, rgb: room.as_raw() }).unwrap();
+            let t = std::time::Instant::now();
+            let known = e.look(&p).unwrap().map(|h| (pose(&h.reach), h.score));
+            let took = t.elapsed();
+            println!("{name} blur {blur}: new {first:?}; known {known:?} in {took:?}");
+        }
+    }
+    let empty = vec![90; 640 * 480 * 3];
+    let mut e = Eye::new().unwrap();
+    let t = std::time::Instant::now();
+    for _ in 0..10 { e.look(&Picture { w: 640, h: 480, rgb: &empty }).unwrap(); }
+    println!("nobody there: {:?} each", t.elapsed() / 10);
+}

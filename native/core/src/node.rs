@@ -104,6 +104,8 @@ pub enum Event {
     HandHold { from: String, id: u64, what: String },
     /// Another device took what is held here.
     HandTaken { by: String },
+    /// An open hand is in front of that device: something may be held there soon.
+    HandNear { from: String },
     OpenLink { from: String, url: String },
     /// The phone started or stopped making its "find me" sound.
     Ring { from: String, on: bool },
@@ -706,6 +708,7 @@ impl Node {
                 let _ = s.tx.try_send(Msg::FsEntries { req, entries: vec![], error: Some("this device has no camera to use".into()) });
             }
             Msg::HandHold { id, what } => self.emit(Event::HandHold { from: peer, id, what }),
+            Msg::HandNear => self.emit(Event::HandNear { from: peer }),
             Msg::HandTake { req, id } => {
                 let mine = {
                     let mut h = self.in_hand.lock().unwrap();
@@ -1159,6 +1162,12 @@ impl Node {
         let id = self.next_req();
         *self.in_hand.lock().unwrap() = Some((id, path, Instant::now()));
         self.tell_hand(id, what, None).await
+    }
+
+    /// Tells every connected device that a grab is likely, so that its camera is on in time.
+    pub async fn hand_near(&self) {
+        let peers: HashSet<String> = self.sessions.lock().unwrap().iter().map(|s| s.peer.clone()).collect();
+        for p in peers { let _ = self.send(&p, Msg::HandNear).await; }
     }
 
     async fn tell_hand(&self, id: u64, what: &str, except: Option<&str>) -> usize {

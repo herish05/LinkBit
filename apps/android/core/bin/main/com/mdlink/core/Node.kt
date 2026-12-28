@@ -43,7 +43,7 @@ class Node(val host: Host, port: Int = Wire.DEFAULT_PORT, private val usbPort: I
     private val requests = ConcurrentHashMap<Long, Pair<String, CompletableFuture<Msg>>>()
     internal val pulls = ConcurrentHashMap<Long, String>()
     private val nextReq = AtomicLong(1)
-    private class Held(val id: Long, val source: Source, val at: Long)
+    private class Held(val id: Long, val source: () -> Source, val at: Long)
     /** What was grabbed here, until another device takes it. */
     private val inHand = java.util.concurrent.atomic.AtomicReference<Held?>()
     private val channels = ConcurrentHashMap<Conn, String>()
@@ -330,12 +330,14 @@ class Node(val host: Host, port: Int = Wire.DEFAULT_PORT, private val usbPort: I
             is Msg.ClipboardImage -> Pictures.decode(m.data)?.let { emit(Event.Picture(peer, Pictures.type(it)!!, it)) }
             is Msg.Capture -> host.capture(peer, m)
             is Msg.HandHold -> emit(Event.Hand(peer, m.id, m.what))
+            is Msg.HandNear -> emit(Event.HandNear(peer))
             is Msg.HandTake -> spawn {
                 val h = inHand.get()?.takeIf { it.id == m.id && System.nanoTime() - it.at < Wire.HOLD_SECONDS * 1_000_000_000L && inHand.compareAndSet(it, null) }
                 try {
                     if (h == null) throw LinkException("NOT_FOUND", "nothing is held there any more. Grab it again")
                     tellHand(Msg.HandHold(0), peer)
-                    transfers.send(peer, listOf(h.source), m.req)
+                    val source = h.source()
+                    transfers.send(peer, listOf(source), m.req)
                     emit(Event.HandTaken(peer))
                 } catch (e: Exception) { refuse(peer, m.req, e.message ?: "cannot read it") }
             }
@@ -628,11 +630,20 @@ class Node(val host: Host, port: Int = Wire.DEFAULT_PORT, private val usbPort: I
     }
 
     /** Holds [s] in the hand and tells every connected device. Returns how many were told. */
-    fun grab(s: Source, what: String): Int {
-        val h = Held(nextReq.getAndIncrement(), s, System.nanoTime())
+    fun grab(s: Source, what: String) = grab(what) { s }
+
+    /** The same for something that is still being made. [source] may wait, and throws when there is nothing. */
+    fun grab(what: String, source: () -> Source): Int {
+        val h = Held(nextReq.getAndIncrement(), source, System.nanoTime())
         inHand.set(h)
         return tellHand(Msg.HandHold(h.id, what), null)
     }
+
+    /** Nothing is held after all. */
+    fun letGo() { if (inHand.getAndSet(null) != null) tellHand(Msg.HandHold(0), null) }
+
+    /** Tells every connected device that a grab is likely, so that its camera is on in time. */
+    fun handNear() { sessions.map { it.peer }.distinct().forEach { trySend(it, Msg.HandNear) } }
 
     private fun tellHand(m: Msg.HandHold, except: String?) =
         sessions.map { it.peer }.distinct().filter { it != except }.count { p -> runCatching { send(p, m) }.isSuccess }

@@ -76,6 +76,8 @@ sealed interface Event {
     data class Pointer(val from: String, val state: String) : Event
     /** Another device holds something that can be dropped here; [id] 0 means no longer. */
     data class Hand(val from: String, val id: Long, val what: String) : Event
+    /** An open hand is in front of that device: something may be held there soon. */
+    data class HandNear(val from: String) : Event
     /** Another device took what is held here. */
     data class HandTaken(val by: String) : Event
     data class OpenLink(val from: String, val url: String) : Event

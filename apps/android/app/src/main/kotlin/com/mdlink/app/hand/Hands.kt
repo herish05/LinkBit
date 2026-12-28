@@ -13,7 +13,10 @@ import com.mdlink.app.openRef
 import com.mdlink.app.screen.InputService
 import com.mdlink.core.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 /** What is known about the hand in front of the phone. It holds points, never a picture. */
 class HandView(val pose: Pose? = null, /** x and y as fractions of the picture, mirrored like a mirror. */ val points: FloatArray? = null, val tall: Float = 4 / 3f)
@@ -24,6 +27,9 @@ object Hands {
     @Volatile private var hold: Hold? = null
     /** The request that brings what was dropped here. */
     @Volatile private var landing: Long? = null
+    /** A hand is in front of a computer, so the camera gets ready until then. */
+    @Volatile private var near = 0L
+    private var told = 0L
     /** When this phone last picked something up. */
     @Volatile private var grabbed = 0L
     private val app get() = App.self
@@ -42,8 +48,10 @@ object Hands {
     fun needed(): Boolean {
         if (paused) return false
         val p = app.prefs.value
-        return practice.value != null || p.hand && (holding() || p.handWatch && app.devices.value.any { it.connected })
+        return practice.value != null || p.hand && (holding() || SystemClock.elapsedRealtime() < near || p.handWatch && app.devices.value.any { it.connected })
     }
+    /** The camera is on only to be ready in time. */
+    fun warm() = practice.value == null && !holding() && !app.prefs.value.handWatch
     fun more() = practice.value != null || app.prefs.value.handMore && !holding()
 
     fun onHold(e: Event.Hand) {
@@ -58,6 +66,16 @@ object Hands {
         hold = Hold(e.from, name, e.id, e.what)
         HandService.wake()
         HandMessage.show("$name holds a ${e.what.ifEmpty { "file" }}", "Hold your open hand over the phone to drop it here.", false, Wire.HOLD_SECONDS * 1000L, true)
+    }
+
+    fun onNear() { if (app.prefs.value.hand && HandService.running) { near = SystemClock.elapsedRealtime() + 6000; HandService.wake() } }
+
+    /** An open hand rests in front of this phone. The computer needs a moment to turn its camera on, so it is told now. */
+    fun ready() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - told < 3000) return
+        told = now
+        app.scope.launch { app.node.value?.handNear() }
     }
 
     fun onTaken(by: String) = HandMessage.gave(app.devices.value.find { it.row.id == by }?.name ?: "your computer")
@@ -83,15 +101,20 @@ object Hands {
         val s = InputService.active
         if (s == null || Build.VERSION.SDK_INT < 30) return HandMessage.show("Cannot read the screen", "Turn on “Control from computer” in Android’s accessibility settings.", false, 4000)
         grabbed = SystemClock.elapsedRealtime()
+        // The computer is told at once. If it asks for the picture before it is saved, it waits that moment.
+        val made = CompletableFuture<Source?>()
+        val told = app.scope.async { runCatching { app.node.value?.grab("picture") { made.get(8, TimeUnit.SECONDS) ?: throw LinkException("NOT_FOUND", "the phone could not read its screen") } }.getOrNull() ?: 0 }
+        fun fail(why: String) { made.complete(null); app.scope.launch { told.await(); app.node.value?.letGo() }; HandMessage.show("That did not work", why, false, 4000) }
         HandMessage.aside { s.shot { picture, why ->
-            if (picture == null) return@shot HandMessage.show("That did not work", why, false, 4000)
+            if (picture == null) return@shot fail(why)
             HandMessage.lift(picture, Wire.HOLD_SECONDS * 1000L)
             app.scope.launch {
                 try {
                     val f = Captures.fresh(app, "jpg")
-                    f.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 93, it) }
-                    if ((app.node.value?.grab(Captures.screen(app, f), "picture") ?: 0) == 0) HandMessage.show("Not connected", "No computer is there to take it.", false, 4000)
-                } catch (e: Exception) { HandMessage.show("That did not work", e.message.orEmpty(), false, 4000) }
+                    f.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                    made.complete(Captures.screen(app, f))
+                    if (told.await() == 0) HandMessage.show("Not connected", "No computer is there to take it.", false, 4000)
+                } catch (e: Exception) { fail(e.message.orEmpty()) }
             }
         } }
     }

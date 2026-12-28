@@ -109,6 +109,8 @@ sealed class Msg {
     @Serializable @SerialName("CAPTURE") data class Capture(val req: Long, val kind: String) : Msg()
     /** Something is held in the hand there for [Wire.HOLD_SECONDS]; [id] 0 means no longer. */
     @Serializable @SerialName("HAND_HOLD") data class HandHold(val id: Long, val what: String = "") : Msg()
+    /** An open hand is in front of that device: get the camera ready. */
+    @Serializable @SerialName("HAND_NEAR") data object HandNear : Msg()
     @Serializable @SerialName("HAND_TAKE") data class HandTake(val req: Long, val id: Long) : Msg()
     @Serializable @SerialName("POINTER") data class Pointer(val action: String, val dx: Float = 0f, val dy: Float = 0f, val text: String = "") : Msg()
     @Serializable @SerialName("POINTER_STATE") data class PointerState(val state: String) : Msg()

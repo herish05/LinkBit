@@ -43,7 +43,7 @@ object HandMessage {
         main.post {
             val v = view ?: return@post then()
             aside = true; v.visibility = View.INVISIBLE
-            main.postDelayed(then, 80)
+            main.postDelayed(then, 60)
         }
     }
 
@@ -123,7 +123,7 @@ object HandMessage {
             tap(context, true)
             say("It is in your hand", "Open your hand at your computer.", false, ms, true)
             picture = b; glow = 1f
-            move(0f, 1f, 700) {}
+            move(0f, 1f, 450) {}
         }
         fun gave(name: String) {
             tap(context, false)
@@ -136,7 +136,7 @@ object HandMessage {
             say("It is here", name, true, 1800)
             if (b == null) return then()
             picture = b; glow = 1f
-            move(1f, 0f, 560) { then(); postDelayed({ picture = null; next() }, 350) }
+            move(1f, 0f, 340) { then(); postDelayed({ picture = null; next() }, 350) }
         }
         private fun move(a: Float, b: Float, ms: Long, then: () -> Unit) {
             mover?.run { removeAllListeners(); cancel() }

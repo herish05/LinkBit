@@ -109,22 +109,27 @@ class HandService : Service(), LifecycleOwner {
         // While nothing moves there is nothing to find. This saves the battery.
         val small = IntArray(24 * 18) { k -> f.bytes[k / 24 * f.h / 18 * f.stride + k % 24 * f.w / 24 * 4 + 1].toInt() and 255 }
         val still = before.size == small.size && small.indices.sumOf { abs(small[it] - before[it]) } < 3 * small.size
-        before = small
-        val found = if (still && !e.following && now < full) null else { full = now + 1000; e.look(f) }
+        // Compared with the last one that was read, or a slow hand would never seem to move.
+        val found = if (still && !e.following && now < full) null else { before = small; full = now + if (Hands.holding()) 300 else 1000; e.look(f) }
         val at = found?.at
-        next = now + if (at != null || Hands.holding()) 70 else 130
+        next = now + if (at != null || Hands.holding()) 30 else 100
         val (w, h) = f.upright
         val seen = found?.let { Gestures.seen(it.at, it.reach, w) }
         val pose = seen?.pose
         // Numbers only, and only after: adb shell setprop log.tag.LinkBitHand DEBUG
         if (Log.isLoggable("LinkBitHand", Log.DEBUG)) Log.d("LinkBitHand", if (found == null) (if (still) "still" else "none") else "$pose size=%.2f at %.2f,%.2f reach=%s".format(seen!!.size, seen.x, seen.y, found.reach.joinToString { "%.2f".format(it) }))
         Hands.view.value = HandView(pose, at?.let { FloatArray(42) { i -> if (i % 2 == 0) 1 - it[i] / w else it[i] / h } }, h.toFloat() / w)
+        // The computer may hold something soon. Until then the hand is only followed.
+        if (Hands.warm()) return
         // In practice a grab can be dropped again, so the whole movement can be tried.
         val holding = if (Hands.practice.value != null) Hands.practice.value == "held" else Hands.holding()
         val g = gestures.step(now, seen, holding, Hands.more())
         if (g != null) { if (Log.isLoggable("LinkBitHand", Log.DEBUG)) Log.d("LinkBitHand", "did $g"); main.post { Hands.act(g) } }
         // Seen before anything happens, so it is clear that the hand is followed.
-        else if (seen != null && Hands.practice.value == null && (Hands.holding() || gestures.ready(now))) HandMessage.follow(Gestures.curl(found.reach), seen.size > Gestures.CLOSE)
+        else if (seen != null && Hands.practice.value == null && (Hands.holding() || gestures.ready(now))) {
+            HandMessage.follow(Gestures.curl(found.reach), seen.size > Gestures.CLOSE)
+            if (!Hands.holding()) Hands.ready()
+        }
     }
 
     override fun onDestroy() {

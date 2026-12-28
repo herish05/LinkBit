@@ -1,5 +1,7 @@
 **This is a test version.**
 
+**New in 0.5.2:** picking up and dropping by hand starts sooner and copes better with a quick or half-hidden hand. Install it on both the phone and the computer.
+
 | Device | File |
 | --- | --- |
 | Android 10 or later | `LinkBit-android.apk` |

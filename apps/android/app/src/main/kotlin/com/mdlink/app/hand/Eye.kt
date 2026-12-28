@@ -53,12 +53,24 @@ class Eye(c: Context) : Closeable {
     private val palm = Net(c, "palm.tflite", 192)
     private val hand = Net(c, "hand.tflite", 224)
     private var follow: Area? = null
+    /** Pictures in a row without a hand where one was. */
+    private var missed = 0
     val following get() = follow != null
 
     override fun close() { palm.close(); hand.close() }
 
+    private companion object { /** How many pictures a lost hand is looked for in its last place. */ const val MISSES = 8 }
+
     fun look(f: Frame): Found? {
-        val at = follow?.also { follow = null }?.let { points(f, it) } ?: find(f)?.let { points(f, it) } ?: return null
+        val old = follow; follow = null
+        var at = old?.let { points(f, it) }
+        if (at == null) {
+            at = find(f)?.let { points(f, it) }
+            // A hand that closes fast is blurred, and the first network knows open palms best. So the
+            // same place is looked at a few more times.
+            if (at == null) { if (old != null && ++missed <= MISSES) follow = old else missed = 0; return null }
+        }
+        missed = 0
         return Found(FloatArray(42) { i ->
             val x = at[i / 2 * 2]; val y = at[i / 2 * 2 + 1]
             when (f.turn) {

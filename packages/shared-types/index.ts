@@ -108,6 +108,7 @@ export type LinkEvent =
   | { event: "picture"; from: string }
   | { event: "pointer_ask"; from: string }
   | { event: "hand_hold"; from: string; id: number; what: string }
+  | { event: "hand_near"; from: string }
   | { event: "hand_taken"; by: string }
   | { event: "open_link"; from: string; url: string }
   | { event: "note"; from: string; note: Note }

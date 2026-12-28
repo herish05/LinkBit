@@ -2463,7 +2463,7 @@ checksum = "91d3c7928816ab9ebef4682f0ade7e64c74f0ecd50428cef4eeaa5aa62155307"
 
 [[package]]
 name = "linkbit"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "base64 0.23.1",
  "enigo",
@@ -2556,7 +2556,7 @@ dependencies = [
 
 [[package]]
 name = "mdlink-cli"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "mdlink-core",
  "serde_json",
@@ -2565,7 +2565,7 @@ dependencies = [
 
 [[package]]
 name = "mdlink-core"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "base64 0.23.1",
  "fs4",
@@ -2590,7 +2590,7 @@ dependencies = [
 
 [[package]]
 name = "mdlink-hand"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "image",
  "serde_json",

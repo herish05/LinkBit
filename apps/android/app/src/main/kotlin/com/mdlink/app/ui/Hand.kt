@@ -117,7 +117,7 @@ fun HandScreen(app: App, back: () -> Unit) {
         }
         if (p.hand && camera) item {
             Panel {
-                Toggle("Always ready to grab", "The front camera looks for your hand while the phone is unlocked and connected. It uses some battery. When off, it looks only while your computer holds something.", p.handWatch) { save(p.copy(handWatch = it, handMore = it && p.handMore)) }
+                Toggle("Always ready to grab", "The front camera looks for your hand while the phone is unlocked and connected. It uses some battery. When off, it looks only while your computer sees your hand or holds something.", p.handWatch) { save(p.copy(handWatch = it, handMore = it && p.handMore)) }
                 Toggle("Wave and pause", "Wave left or right to turn pages, photos and videos without touching. Hold up two fingers to pause or play.", p.handMore && p.handWatch) { save(p.copy(handMore = it, handWatch = it || p.handWatch)) }
             }
         }

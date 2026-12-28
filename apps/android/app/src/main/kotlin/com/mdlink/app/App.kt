@@ -228,6 +228,7 @@ class AndroidHost(private val app: App, override val identity: TlsIdentity) : Ho
                 if (app.visible) openLink(app, e.url)
                 else Notifications.link(app, app.dao.device(e.from)?.let { it.alias ?: it.name } ?: "your computer", e.url)
             is Event.Hand -> Hands.onHold(e)
+            is Event.HandNear -> Hands.onNear()
             is Event.HandTaken -> Hands.onTaken(e.by)
             is Event.Notice -> if (e.code != "PULL_FAILED" || !Hands.failed(e.message)) app.notice(e.code, e.message)
         }

@@ -5,7 +5,7 @@
 3. Tag it and push the tag:
 
    ```sh
-   git tag v0.5.1 && git push origin v0.5.1
+   git tag v0.5.2 && git push origin v0.5.2
    ```
 
 GitHub then builds the Linux, Windows and Android files and puts them on the Releases page.

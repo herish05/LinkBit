@@ -19,7 +19,7 @@ On Linux, install it with `sudo apt install ./LinkBit-linux.deb`. All versions a
 
 ## Status
 
-Version 0.5.1, for testing. Both engines and the Linux desktop app pass their automated tests, and the main features run on one physical phone (Android 16) over USB and Wi-Fi. **It has not run on Windows yet**, and other phones are untested. The checklist is in [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md).
+Version 0.5.2, for testing. Both engines and the Linux desktop app pass their automated tests, and the main features run on one physical phone (Android 16) over USB and Wi-Fi. **It has not run on Windows yet**, and other phones are untested. The checklist is in [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md).
 
 ## What it does
 
