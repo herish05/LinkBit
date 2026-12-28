@@ -63,7 +63,10 @@ jobs:
           KEY: ${{ secrets.ANDROID_TEST_KEYSTORE }}
         run: |
           mkdir -p ~/.android
-          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore; else echo "::warning::No signing key. This APK will not install over an earlier one."; fi
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore
+            # Says what is wrong with the key, never what is in it.
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey > key.log 2>&1 || { echo "::error::The secret ANDROID_TEST_KEYSTORE is not a usable debug.keystore ($(stat -c %s ~/.android/debug.keystore) bytes): $(tail -c 300 key.log | tr '\n' ' ')"; exit 1; }
+          else echo "::warning::No signing key. This APK will not install over an earlier one."; fi
       - working-directory: apps/android
         run: |
           # Google's download server sometimes does not answer the first time.
@@ -72,7 +75,7 @@ jobs:
             [ $i = 5 ] && { echo "::error::$(tail -c 1500 sdk.log | tr '\n' ' ')"; exit 1; }
             sleep $((i * 20))
           done
-          ./gradlew :core:test :app:assembleDebug
+          ./gradlew :core:test :app:assembleDebug > gradle.log 2>&1 || { tail -200 gradle.log; echo "::error::$(grep -A25 -m1 -E 'went wrong|FAILED' gradle.log | head -c 2500 | tr '\n' ' ')"; exit 1; }
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep SHA-256 | sed 's/^/::notice::/'
       - run: mkdir out && cp apps/android/app/build/outputs/apk/debug/app-debug.apk out/LinkBit-android.apk
       - uses: actions/upload-artifact@v4
