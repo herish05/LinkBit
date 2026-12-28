@@ -5,6 +5,8 @@ on:
     tags: ["v*"]
 permissions:
   contents: read
+# Two at once would try to create the same page.
+concurrency: { group: release, cancel-in-progress: false }
 jobs:
   packages:
     uses: ./.github/workflows/packages.yml
