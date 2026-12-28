@@ -66,7 +66,12 @@ jobs:
           if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore; else echo "::warning::No signing key. This APK will not install over an earlier one."; fi
       - working-directory: apps/android
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+          # Google's download server sometimes does not answer the first time.
+          for i in 1 2 3 4 5; do
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > sdk.log 2>&1 && break
+            [ $i = 5 ] && { echo "::error::$(tail -c 1500 sdk.log | tr '\n' ' ')"; exit 1; }
+            sleep $((i * 20))
+          done
           ./gradlew :core:test :app:assembleDebug
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep SHA-256 | sed 's/^/::notice::/'
       - run: mkdir out && cp apps/android/app/build/outputs/apk/debug/app-debug.apk out/LinkBit-android.apk
