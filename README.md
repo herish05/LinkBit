@@ -6,6 +6,8 @@ Your phone and computer, connected directly. Send files, see and control the pho
 
 ## Download
 
+Website: **https://herish05.github.io/LinkBit/**
+
 | Device | Newest version |
 | --- | --- |
 | Android 10+ | [LinkBit-android.apk](../../releases/latest/download/LinkBit-android.apk) |

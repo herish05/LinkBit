@@ -1,5 +1,6 @@
 packages:
   - apps/desktop
+  - website
   - packages/shared-types
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-react@6.4.0'
