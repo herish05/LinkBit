@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinkBit: your phone and computer, connected</title>
+<meta name="description" content="Grab a photo from your Android phone with your hand and drop it on your computer. LinkBit shares files, mirrors the screen and more, directly between your own devices.">
+<meta name="theme-color" content="#f3f3f2">
+<script>document.documentElement.dataset.theme=(()=>{try{return localStorage.theme}catch{}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LinkBit">
+<meta property="og:description" content="Grab it on your phone. Drop it on your computer.">
+<meta property="og:image" content="https://herish05.github.io/LinkBit/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+  <script type="module" crossorigin src="./assets/index-BHdV4bwW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CsIUDcqG.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to downloads</a>
+<header>
+  <a class="brand" href="#top" aria-label="LinkBit, to the top"><svg viewBox="12 10 76 80" aria-hidden="true"><path stroke="currentColor" d="M66.96 41.94v2.87a7.84 7.84 0 0 1-7.84 7.84H28.16a7.84 7.84 0 0 1-7.84-7.84V26.57a7.84 7.84 0 0 1 7.84-7.84h30.96a7.84 7.84 0 0 1 7.84 7.84v2.02"/><path stroke="#ff5a1f" d="M46.82 45.97v-2.86a7.84 7.84 0 0 1 7.84-7.84h17.18a7.84 7.84 0 0 1 7.84 7.84v30.32a7.84 7.84 0 0 1-7.84 7.84H54.66a7.84 7.84 0 0 1-7.84-7.84v-14.1"/></svg><span>LinkBit</span></a>
+  <nav aria-label="Main"><a href="#try">Try it</a><a href="#features">Features</a><a href="#start">Set up</a><a href="#private">Privacy</a><a href="#questions">Questions</a></nav>
+  <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path class="half" fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></svg></button>
+  <a class="get" href="#download">Download</a>
+</header>
+<main id="top">
+  <section id="film" aria-label="What LinkBit does">
+    <div id="stage">
+      <canvas id="back" aria-hidden="true"></canvas>
+      <h1><span class="l"><i>Grab it</i> <i>here.</i></span> <span class="r"><i>Drop it</i> <i>there.</i></span></h1>
+      <canvas id="front" aria-hidden="true"></canvas>
+      <div class="part hero" data-from="-1" data-to=".42">
+        <p>LinkBit joins your Android phone and your Linux or Windows computer. Directly, by Wi-Fi or cable.</p>
+        <p class="go"><a class="btn" id="mine" href="#download">Download LinkBit</a><small>Free test version 0.5.1</small></p>
+      </div>
+      <div class="part left" data-from=".95" data-to="1.85">
+        <h2>Close your hand. The photo comes along.</h2>
+        <p>The phone’s camera sees your hand close and picks up what is on the screen. The camera pictures stay on the phone and are never saved.</p>
+      </div>
+      <div class="part right light" data-from="2.4" data-to="3.35">
+        <h2>Open it. The photo has arrived.</h2>
+        <p>Show your open hand to the computer, and it lands there. It works the other way too. For now this needs Android 11 and Linux with X11.</p>
+      </div>
+      <div class="part left" data-from="3.7" data-to="4.62">
+        <h2>Your phone, on the big screen.</h2>
+        <p>Live, with sound, under your mouse and keyboard. Apps with protected video, such as Netflix, stay black. Android does not let any app change that.</p>
+      </div>
+      <div class="part mid" data-from="5" data-to="9">
+        <h2>Send anything. Any size.</h2>
+        <p>Pull the cable halfway, and it carries on where it stopped. Every file is checked when it arrives.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" aria-labelledby="yt">
+    <h2 id="yt">Try it here</h2>
+    <div class="pick" role="tablist" aria-label="What to try"><button role="tab" type="button" data-k="photo">Send a photo</button><button role="tab" type="button" data-k="text">Copy text</button><button role="tab" type="button" data-k="mouse">Move the mouse</button><button role="tab" type="button" data-k="ring">Find the phone</button></div>
+    <div id="table" data-on="photo">
+      <div class="ph"><div class="grid" data-for="photo" id="onphone"></div><div data-for="text"><p class="bubble"><small>From the computer</small><span id="got"></span></p></div><div data-for="mouse"><div class="touch" id="touch">Slide here. Tap to click.</div></div><div class="mid2" data-for="ring"><button class="big" id="hush" type="button">Found it</button></div></div>
+      <div class="pc"><div class="grid" data-for="photo" id="onpc"></div><div data-for="text"><textarea id="typed" aria-label="Text to copy" maxlength="140" spellcheck="false">See you at the lake at nine. Bring the good coffee.</textarea></div><div data-for="mouse"><div class="keys"><i></i><i></i><i></i></div><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9.500-7 1.700-3.800 6.300z"/></svg></div><div class="mid2" data-for="ring"><button class="big" id="call" type="button">Ring my phone</button></div></div>
+    </div>
+    <p id="told" aria-live="polite"></p>
+  </section>
+
+  <section id="features" aria-labelledby="ft">
+    <div class="pin">
+      <div class="rail">
+        <h2 id="ft">And while they’re talking</h2>
+        <article class="hot"><div class="demo clip" aria-hidden="true"><b>Flat 4, 12 Lake Road</b><b>Flat 4, 12 Lake Road</b></div><h3>One clipboard</h3><p>Copy on the computer, paste on the phone. The way back takes one tap.</p></article>
+        <article class="grey"><div class="demo note" aria-hidden="true"><div><b>Maya</b>Are you coming?</div><div class="me">On my way</div></div><h3>Messages and calls</h3><p>Read, reply and answer without picking the phone up.</p></article>
+        <article class="pale"><div class="demo scan" aria-hidden="true"><div><u></u><u></u><u></u><u></u><u></u><s></s></div></div><h3>Camera and scanner</h3><p>Ask the phone for a photo or a scan. Scans become clean PDF pages.</p></article>
+        <article><div class="demo pad" id="pad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.200 1.700L9.500 19z"/></svg></div><h3>Touchpad in your pocket</h3><p>Move the mouse, type and change slides from the sofa.</p></article>
+        <article class="grey"><div class="demo music" aria-hidden="true"></div><h3>Music control</h3><p>See and control what the phone plays.</p></article>
+        <article class="hot"><div class="demo ring" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Find my phone</h3><p>It rings at full volume, even on silent.</p></article>
+        <article class="grey"><div class="demo play" aria-hidden="true"></div><h3>Play without copying</h3><p>Watch the phone’s videos and hear its music on the computer.</p></article>
+        <article class="pale"><div class="demo later" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></div><h3>Send later</h3><p>The other device is off? The files leave by themselves when it returns.</p></article>
+        <article><div class="demo slides" aria-hidden="true"><i></i><i></i><i></i></div><h3>Slide remote</h3><p>Turn your slides from the phone while you talk.</p></article>
+        <article class="pale"><div class="demo url" aria-hidden="true"><span>wikipedia.org/Lake</span></div><h3>Links jump over</h3><p>Share a page on one device, and it opens in the browser of the other.</p></article>
+        <p class="also">It starts with the computer, waits quietly, and connects again by itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" aria-labelledby="st">
+    <h2 id="st">Set up once</h2>
+    <ol>
+      <li><div><h3>Install it on both</h3><p>One app for the phone, one for the computer.</p></div><svg viewBox="0 0 400 260" aria-hidden="true"><rect x="20" y="40" width="250" height="160" rx="18"/><path d="M4 224h282"/><rect x="306" y="62" width="82" height="166" rx="20"/><path class="mv" d="M145 80v74m-32-30 32 32 32-32M347 108v66m-20-20 20 20 20-20"/></svg></li>
+      <li><div><h3>Scan the code</h3><p>The computer shows a code. The phone reads it, and the two know each other.</p></div><svg id="code" viewBox="0 0 230 230" aria-hidden="true"></svg></li>
+      <li><div><h3>That’s it</h3><p>From now on they find each other, on Wi-Fi or with a cable.</p></div><svg viewBox="0 0 400 260" aria-hidden="true"><path class="k1" d="M260 104v14a34 34 0 0 1-34 34H92a34 34 0 0 1-34-34V54a34 34 0 0 1 34-34h134a34 34 0 0 1 34 34v6"/><path class="k2" d="M182 128v-14a34 34 0 0 1 34-34h76a34 34 0 0 1 34 34v96a34 34 0 0 1-34 34h-76a34 34 0 0 1-34-34v-36"/></svg></li>
+    </ol>
+  </section>
+
+  <section id="private" aria-labelledby="pt">
+    <h2 id="pt">No account. No server. No tracking. Just your two devices, talking to each other.</h2>
+    <ul>
+      <li><b>Encrypted</b>Everything travels through TLS 1.3, and both devices prove who they are.</li>
+      <li><b>Yours to decide</b>A device can connect only after you pair it. Remove it with one click.</li>
+      <li><b>Open</b>The complete source code is <a href="https://github.com/herish05/LinkBit">on GitHub</a>.</li>
+    </ul>
+  </section>
+
+  <section id="download" aria-labelledby="dt">
+    <h2 id="dt">Get LinkBit</h2>
+    <div id="files"></div>
+    <div id="how" aria-live="polite"></div>
+    <div class="scanme"><svg id="qr" role="img" aria-label="QR code that opens this page"></svg><p><b>Now the phone</b>Point its camera at the code. This page opens there, and you can download the Android app.</p></div>
+    <p class="fine">You need it on both your phone and your computer. This is a test version. <a href="https://github.com/herish05/LinkBit/releases">All versions and checksums</a></p>
+  </section>
+
+  <section id="next" aria-labelledby="nt">
+    <div><h2 id="nt">Coming next</h2><p>Planned, not ready yet. No dates, so that we do not promise too much.</p></div>
+    <ul>
+      <li>The phone as a webcam<span>Use its good camera in video calls</span></li>
+      <li>One app in its own window<span>Open a single phone app on the computer</span></li>
+      <li>Hand gestures on Windows<span>Today they need Linux with X11</span></li>
+      <li>iPhone and Mac<span>Pairing and sharing, with the same protocol</span></li>
+    </ul>
+  </section>
+
+  <section id="questions" aria-labelledby="qt">
+    <h2 id="qt">Questions</h2>
+    <div>
+      <details name="q"><summary>Does it work without internet?</summary><p>Yes. The phone and the computer only need to be on the same Wi-Fi, or connected with a USB cable.</p></details>
+      <details name="q"><summary>Why does Android warn me when I install it?</summary><p>Because LinkBit does not come from the Play Store. Android asks once whether your browser may install apps. You can turn that off again afterwards.</p></details>
+      <details name="q"><summary>Why does Windows show a blue warning?</summary><p>The Windows version is new and not signed yet, so Windows does not know it. It passed its automated tests, but we have not tried it on a real Windows computer yet. If you prefer to be careful, wait for the next version.</p></details>
+      <details name="q"><summary>Does it work with an iPhone or a Mac?</summary><p>Not yet. Sharing files with an iPhone is planned. Apple does not let other apps control an iPhone remotely.</p></details>
+      <details name="q"><summary>What does the cable need?</summary><p>USB debugging, which you turn on in Android’s developer options, and the adb tool on the computer. Wi-Fi needs neither.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <nav aria-label="Footer"><a href="https://github.com/herish05/LinkBit">Source code</a><a href="https://github.com/herish05/LinkBit/issues">Report a problem</a><a href="https://github.com/herish05/LinkBit/blob/main/docs/TROUBLESHOOTING.md">Help</a><a href="#top">Back to top</a></nav>
+  <p id="word" aria-hidden="true"><span>L</span><span>i</span><span>n</span><span>k</span><span>B</span><span>i</span><span>t</span></p>
+</footer>
+</body>
+</html>
