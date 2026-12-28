@@ -158,9 +158,9 @@ export async function film({ back, front, calm }) {
     cards.forEach((c, i) => { c.visible = f > 0; if (!f) return; const t = (i / cards.length + p * 0.32 + (calm ? 0 : T * 0.055)) % 1, w = t * TURN * 1.15 + 0.6, r = Math.sin(t * Math.PI) * (wide ? 0.95 : 0.55); c.position.lerpVectors(A, B, t); c.position.y += Math.cos(w) * r * 0.75 - 0.05; c.position.z += Math.sin(w) * r * 1.1 + 0.55; c.rotation.set(0.1 + sy * 0.3, Math.sin(w) * 0.5, Math.cos(w * 1.3) * 0.2); c.scale.setScalar(f * (wide ? 1.12 : 0.8) * step(t, 0, 0.16) * (1 - step(t, 0.86, 1)) + 0.0001); });
     renderer.render(scene, camera);
   }
-  function loop(now) { raf = 0; const gap = (now - last) / 1000; last = now; const dt = Math.min(0.05, gap || 0.016); p += (want - p) * (1 - Math.exp(-dt * 6)); draw(dt);
+  function loop(now) { raf = 0; const gap = (now - last) / 1000; last = now; const dt = Math.min(0.05, gap || 0.016); p += (want - p) * (1 - Math.exp(-Math.min(1, gap || 0.016) * 6)); draw(dt);
     // A slower computer gets fewer pixels, not fewer pictures per second.
-    slow = gap < 0.2 && gap > 0.026 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 40 && ratio > 0.8) { ratio *= 0.78; slow = 0; size(); } wake(); }
+    slow = gap < 1.5 && gap > 0.026 ? slow + Math.min(8, gap / 0.026) : Math.max(0, slow - 0.5); if (slow > 40 && ratio > 0.8) { ratio *= 0.78; slow = 0; size(); } wake(); }
   function wake() { if (!raf && run && !calm && !document.hidden) raf = requestAnimationFrame(loop); }
   document.addEventListener("visibilitychange", wake);
   if (!calm) addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } }, { passive: true });
